@@ -1,12 +1,15 @@
 package service
 
-import "dog_tracks/object"
+import (
+	"context"
+	"dog_tracks/object"
+)
 
 type DogRepositoryInterface interface {
-	GetDogByID(id int, includeDeleted bool) (*object.Dog, error)
-	CreateDog(dog object.Dog, userId int) (int, error)
-	UpdateDog(dog object.Dog, userId int) (object.Dog, error)
-	DeleteDog(id int, userId int) error
+	GetDogByID(ctx context.Context, id int, includeDeleted bool) (*object.Dog, error)
+	CreateDog(ctx context.Context, dog object.Dog, userId int) (int, error)
+	UpdateDog(ctx context.Context, dog object.Dog, userId int) (object.Dog, error)
+	DeleteDog(ctx context.Context, id int, userId int) error
 }
 
 type TrainSessionRepositoryInterface interface {

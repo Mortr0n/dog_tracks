@@ -1,6 +1,9 @@
 package service
 
-import "dog_tracks/object"
+import (
+	"context"
+	"dog_tracks/object"
+)
 
 type DogService struct {
 	DogRepository DogRepositoryInterface
@@ -12,23 +15,23 @@ func NewDogService(dr DogRepositoryInterface) DogService {
 	}
 }
 
-func (ds DogService) GetDogByID(id int, includeDeleted bool) (*object.Dog, error) {
-	return ds.DogRepository.GetDogByID(id, includeDeleted)
+func (ds DogService) GetDogByID(ctx context.Context, id int, includeDeleted bool) (*object.Dog, error) {
+	return ds.DogRepository.GetDogByID(ctx, id, includeDeleted)
 }
 
-func (ds DogService) CreateDog(dog object.Dog, userID int) (int, error) {
+func (ds DogService) CreateDog(ctx context.Context, dog object.Dog, userID int) (int, error) {
 	//TODO: place holders until service can grab an accurate user.
 	dog.CreatedBy = tempUserID
 	dog.UpdatedBy = tempUserID
-	return ds.DogRepository.CreateDog(dog, userID)
+	return ds.DogRepository.CreateDog(ctx, dog, userID)
 }
 
-func (ds DogService) UpdateDog(dog object.Dog, userID int) (object.Dog, error) {
+func (ds DogService) UpdateDog(ctx context.Context, dog object.Dog, userID int) (object.Dog, error) {
 	//TODO: place holders until service can grab an accurate user.
 	dog.UpdatedBy = tempUserID
-	return ds.DogRepository.UpdateDog(dog, userID)
+	return ds.DogRepository.UpdateDog(ctx, dog, userID)
 }
 
-func (ds DogService) DeleteDog(id int, userID int) error {
-	return ds.DogRepository.DeleteDog(id, userID)
+func (ds DogService) DeleteDog(ctx context.Context, id int, userID int) error {
+	return ds.DogRepository.DeleteDog(ctx, id, userID)
 }

@@ -34,7 +34,8 @@ func main() {
 	}
 	defer pool.Close()
 
-	dogRepository := repository.NewDogRepositoryFake()
+	dogRepository := repository.NewPostgreSQLPGXRepository(pool)
+	// dogRepository := repository.NewDogRepositoryFake()
 	dogService := service.NewDogService(dogRepository)
 	dogHandler := handler.NewDogHandler(dogService)
 

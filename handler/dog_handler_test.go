@@ -2,6 +2,7 @@ package handler
 
 import (
 	"bytes"
+	"context"
 	"dog_tracks/object"
 	"dog_tracks/repository"
 	"dog_tracks/service"
@@ -51,6 +52,7 @@ func TestGetDogByIDHandler(t *testing.T) {
 }
 
 func TestAddDogHandler(t *testing.T) {
+	ctx := context.Background()
 	repository := repository.NewDogRepositoryFake()
 	service := service.NewDogService(repository)
 	handler := NewDogHandler(service)
@@ -87,7 +89,7 @@ func TestAddDogHandler(t *testing.T) {
 	dogResponse = response.Response
 	// t.Logf("dogResponse: %+v, response %+v", dogResponse, response)
 
-	createdDog, err := service.GetDogByID(dogResponse.ID, false)
+	createdDog, err := service.GetDogByID(ctx, dogResponse.ID, false)
 	if err != nil {
 		t.Fatalf("unable to get created dog by id %v err: %v", dogResponse.ID, err)
 	}
@@ -184,6 +186,7 @@ func TestRepositoryFailureAddDogHandler(t *testing.T) {
 }
 
 func TestUpdateDogHandler(t *testing.T) {
+	ctx := context.Background()
 	r := repository.NewDogRepositoryFake()
 	s := service.NewDogService(r)
 	h := NewDogHandler(s)
@@ -221,7 +224,7 @@ func TestUpdateDogHandler(t *testing.T) {
 		t.Errorf("invalid response status: got %v, expected %v", response.Status, http.StatusOK)
 	}
 
-	updatedDog, err := s.GetDogByID(dogUpdate.ID, false)
+	updatedDog, err := s.GetDogByID(ctx, dogUpdate.ID, false)
 	if err != nil {
 		t.Fatalf("unable to get dog at ID: %v, err: %v", dogUpdate.ID, err)
 	}

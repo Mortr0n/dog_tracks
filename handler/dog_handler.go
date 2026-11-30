@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"dog_tracks/helper"
 	"dog_tracks/object"
 	"dog_tracks/service"
@@ -29,7 +30,7 @@ func (dh DogHandler) Hello(w http.ResponseWriter, r *http.Request) {
 }
 
 func (dh DogHandler) GetDogByID(w http.ResponseWriter, r *http.Request) {
-
+	ctx := context.Background()
 	idString := r.PathValue("id")
 	idInt, err := strconv.Atoi(idString)
 	if err != nil {
@@ -41,7 +42,7 @@ func (dh DogHandler) GetDogByID(w http.ResponseWriter, r *http.Request) {
 	deletedPath := r.PathValue("deleted")
 	includeDeleted, _ := strconv.ParseBool(deletedPath)
 
-	dog, err := dh.DogService.GetDogByID(idInt, includeDeleted)
+	dog, err := dh.DogService.GetDogByID(ctx, idInt, includeDeleted)
 	if err != nil {
 		errMsg := fmt.Sprintf("unable to get dog by id %v: err %v", idInt, err)
 		if errors.Is(err, helper.ErrNotFound) {
@@ -64,6 +65,7 @@ func (dh DogHandler) GetDogByID(w http.ResponseWriter, r *http.Request) {
 }
 
 func (dh DogHandler) CreateDog(w http.ResponseWriter, r *http.Request) {
+	ctx := context.Background()
 	var dog object.Dog
 	userID := 0
 
@@ -73,7 +75,7 @@ func (dh DogHandler) CreateDog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	dogId, err := dh.DogService.CreateDog(dog, userID)
+	dogId, err := dh.DogService.CreateDog(ctx, dog, userID)
 	if err != nil {
 		errMsg := fmt.Sprintf("unable to create dog using %+v, err: %v", dog, err)
 		helper.ErrorResponse(http.StatusInternalServerError, errMsg, w)
@@ -81,10 +83,11 @@ func (dh DogHandler) CreateDog(w http.ResponseWriter, r *http.Request) {
 	}
 
 	dog.ID = dogId
-	helper.SuccessResponse(http.StatusOK, dog, w)
+	helper.SuccessResponse(http.StatusOK, dog.ID, w)
 }
 
 func (dh DogHandler) UpdateDog(w http.ResponseWriter, r *http.Request) {
+	ctx := context.Background()
 	var dog object.Dog
 	userID := 0
 
@@ -103,7 +106,7 @@ func (dh DogHandler) UpdateDog(w http.ResponseWriter, r *http.Request) {
 	}
 
 	dog.ID = id
-	updatedDog, err := dh.DogService.UpdateDog(dog, userID)
+	updatedDog, err := dh.DogService.UpdateDog(ctx, dog, userID)
 	if err != nil {
 		errMsg := fmt.Sprintf("unable to update dog using supplied values %+v for id %v, err: %v", dog, id, err)
 		helper.ErrorResponse(http.StatusInternalServerError, errMsg, w)
@@ -114,6 +117,7 @@ func (dh DogHandler) UpdateDog(w http.ResponseWriter, r *http.Request) {
 }
 
 func (dh DogHandler) DeleteDog(w http.ResponseWriter, r *http.Request) {
+	ctx := context.Background()
 	userID := 0
 	idString := r.PathValue("id")
 	id, err := strconv.Atoi(idString)
@@ -123,7 +127,7 @@ func (dh DogHandler) DeleteDog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := dh.DogService.DeleteDog(id, userID); err != nil {
+	if err := dh.DogService.DeleteDog(ctx, id, userID); err != nil {
 		errMsg := fmt.Sprintf("unable to delete dog at id: %v, err: %v", id, err)
 		helper.ErrorResponse(http.StatusInternalServerError, errMsg, w)
 		return

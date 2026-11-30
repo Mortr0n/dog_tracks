@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"dog_tracks/object"
 	"dog_tracks/repository"
 	"testing"
@@ -8,11 +9,12 @@ import (
 
 func TestGetDogByID(t *testing.T) {
 	includeDeleted := false
+	ctx := context.Background()
 
 	dogRepository := repository.NewDogRepositoryFake()
 	dogService := NewDogService(dogRepository)
 
-	dog, err := dogService.GetDogByID(1, includeDeleted)
+	dog, err := dogService.GetDogByID(ctx, 1, includeDeleted)
 	if err != nil {
 		t.Errorf("Expected no error, got %v", err)
 	}
@@ -29,11 +31,12 @@ func TestGetDogByID(t *testing.T) {
 
 func TestGetDogByIDNotFound(t *testing.T) {
 	includeDeleted := false
+	ctx := context.Background()
 
 	dogRepository := repository.NewDogRepositoryFake()
 	dogService := NewDogService(dogRepository)
 
-	dog, err := dogService.GetDogByID(999, includeDeleted)
+	dog, err := dogService.GetDogByID(ctx, 999, includeDeleted)
 	if err == nil {
 		t.Errorf("Expected error for non-existent dog, got nil")
 	}
@@ -44,6 +47,7 @@ func TestGetDogByIDNotFound(t *testing.T) {
 
 func TestCreateDog(t *testing.T) {
 	userID := 0
+	ctx := context.Background()
 
 	dogRepository := repository.NewDogRepositoryFake()
 	dogService := NewDogService(dogRepository)
@@ -54,12 +58,12 @@ func TestCreateDog(t *testing.T) {
 		Age:  1,
 	}
 
-	dogId, err := dogService.CreateDog(newDog, userID)
+	dogId, err := dogService.CreateDog(ctx, newDog, userID)
 	if err != nil {
 		t.Fatalf("unable to create dog using %+v err:%v", newDog, err)
 	}
 
-	dog, err := dogRepository.GetDogByID(dogId, false)
+	dog, err := dogRepository.GetDogByID(ctx, dogId, false)
 	if err != nil {
 		t.Fatalf("unable to get dog at ID: %v err: %v", dogId, err)
 	}
@@ -79,6 +83,7 @@ func TestCreateDog(t *testing.T) {
 
 func TestUpdateDog(t *testing.T) {
 	userID := 0
+	ctx := context.Background()
 
 	dogRepository := repository.NewDogRepositoryFake()
 	dogService := NewDogService(dogRepository)
@@ -89,7 +94,7 @@ func TestUpdateDog(t *testing.T) {
 		Age:  1,
 	}
 
-	dog, err := dogService.UpdateDog(dogUpdate, userID)
+	dog, err := dogService.UpdateDog(ctx, dogUpdate, userID)
 	if err != nil {
 		t.Fatalf("unable to update dog at ID: %v with err: %v", dogUpdate.ID, err)
 	}
@@ -100,6 +105,7 @@ func TestUpdateDog(t *testing.T) {
 }
 
 func TestUpdateDogNotFound(t *testing.T) {
+	ctx := context.Background()
 	dogRepository := repository.NewDogRepositoryFake()
 	dogService := NewDogService(dogRepository)
 
@@ -110,7 +116,7 @@ func TestUpdateDogNotFound(t *testing.T) {
 		Age:  1,
 	}
 
-	_, err := dogService.UpdateDog(dogUpdate, userID)
+	_, err := dogService.UpdateDog(ctx, dogUpdate, userID)
 	if err == nil {
 		t.Fatalf("expected dog not found error")
 	}
@@ -122,18 +128,19 @@ func TestUpdateDogNotFound(t *testing.T) {
 
 func TestDeleteDog(t *testing.T) {
 	includeDeleted := false
+	ctx := context.Background()
 
 	r := repository.NewDogRepositoryFake()
 	s := NewDogService(r)
 
 	dogId := 1
 	userID := 0
-	err := s.DeleteDog(dogId, userID)
+	err := s.DeleteDog(ctx, dogId, userID)
 	if err != nil {
 		t.Fatalf("error deleting dog at ID: %v, err: %v", dogId, err)
 	}
 
-	dog, err := s.GetDogByID(1, includeDeleted)
+	dog, err := s.GetDogByID(ctx, 1, includeDeleted)
 	if err == nil {
 		t.Fatalf("dog %+v retrieved after deletion", dog)
 	}

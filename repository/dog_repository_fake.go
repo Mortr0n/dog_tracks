@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"context"
 	"dog_tracks/helper"
 	"dog_tracks/object"
 	"errors"
@@ -29,7 +30,7 @@ func NewDogRepositoryFake() *DogRepositoryFake {
 	}
 }
 
-func (dr DogRepositoryFake) GetDogByID(id int, includeDeleted bool) (*object.Dog, error) {
+func (dr DogRepositoryFake) GetDogByID(ctx context.Context, id int, includeDeleted bool) (*object.Dog, error) {
 
 	if dr.GetDogByIDFunc != nil {
 		return dr.GetDogByIDFunc(id, includeDeleted)
@@ -53,7 +54,7 @@ func (dr DogRepositoryFake) GetDogByID(id int, includeDeleted bool) (*object.Dog
 	return &dog, nil
 }
 
-func (dr DogRepositoryFake) CreateDog(dog object.Dog, userId int) (int, error) {
+func (dr DogRepositoryFake) CreateDog(ctx context.Context, dog object.Dog, userId int) (int, error) {
 
 	if dr.CreateDogFunc != nil {
 		return dr.CreateDogFunc(dog)
@@ -74,7 +75,7 @@ func (dr DogRepositoryFake) CreateDog(dog object.Dog, userId int) (int, error) {
 	return newDog.ID, nil
 }
 
-func (dr DogRepositoryFake) UpdateDog(dog object.Dog, userId int) (object.Dog, error) {
+func (dr DogRepositoryFake) UpdateDog(ctx context.Context, dog object.Dog, userId int) (object.Dog, error) {
 	if dr.UpdateDogFunc != nil {
 		return dr.UpdateDogFunc(dog)
 	}
@@ -101,7 +102,7 @@ func (dr DogRepositoryFake) UpdateDog(dog object.Dog, userId int) (object.Dog, e
 	return dr.DogMap[id], nil
 }
 
-func (dr DogRepositoryFake) DeleteDog(id int, userId int) error {
+func (dr DogRepositoryFake) DeleteDog(ctx context.Context, id int, userId int) error {
 	if dr.DeleteDogFunc != nil {
 		return dr.DeleteDogFunc(id)
 	}
