@@ -52,5 +52,23 @@ CREATE TABLE public.training_session (
 );
 
 
+CREATE OR REPLACE FUNCTION public.update_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at := CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
 
+CREATE TRIGGER dog_updater
+BEFORE UPDATE ON public.dog
+FOR EACH ROW EXECUTE FUNCTION public.update_updated_at();
+
+CREATE TRIGGER training_type_updater
+BEFORE UPDATE ON public.training_type
+FOR EACH ROW EXECUTE FUNCTION public.update_updated_at();
+
+CREATE TRIGGER training_session_updater
+BEFORE UPDATE ON public.training_session
+FOR EACH ROW EXECUTE FUNCTION public.update_updated_at();
 
