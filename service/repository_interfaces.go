@@ -7,6 +7,7 @@ import (
 
 type DogRepositoryInterface interface {
 	GetDogByID(ctx context.Context, id int, includeDeleted bool) (*object.Dog, error)
+	GetAllDogs(ctx context.Context, includeDeleted bool) ([]object.Dog, error)
 	CreateDog(ctx context.Context, dog object.Dog, userId int) (int, error)
 	UpdateDog(ctx context.Context, dog object.Dog, userId int) (object.Dog, error)
 	DeleteDog(ctx context.Context, id int, userId int) error

@@ -19,6 +19,10 @@ func (ds DogService) GetDogByID(ctx context.Context, id int, includeDeleted bool
 	return ds.DogRepository.GetDogByID(ctx, id, includeDeleted)
 }
 
+func (ds DogService) GetAllDogs(ctx context.Context, includeDeleted bool) ([]object.Dog, error) {
+	return ds.DogRepository.GetAllDogs(ctx, includeDeleted)
+}
+
 func (ds DogService) CreateDog(ctx context.Context, dog object.Dog, userID int) (int, error) {
 	//TODO: place holders until service can grab an accurate user.
 	dog.CreatedBy = tempUserID

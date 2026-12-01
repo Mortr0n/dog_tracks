@@ -64,6 +64,26 @@ func (dh DogHandler) GetDogByID(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func (dh DogHandler) GetAllDogs(w http.ResponseWriter, r *http.Request) {
+	ctx := context.Background()
+	deletedString := r.PathValue("deleted")
+	includeDeleted, err := strconv.ParseBool(deletedString)
+	if err != nil {
+		errMsg := fmt.Sprintf("unable to parse bool from path for deleted string: %v, err: %v", deletedString, err)
+		helper.ErrorResponse(http.StatusBadRequest, errMsg, w)
+		return
+	}
+
+	dogs, err := dh.DogService.GetAllDogs(ctx, includeDeleted)
+	if err != nil {
+		errMsg := fmt.Sprintf("server error retrieving all dogs err: %v", err)
+		helper.ErrorResponse(http.StatusInternalServerError, errMsg, w)
+		return
+	}
+
+	helper.SuccessResponse(http.StatusOK, dogs, w)
+}
+
 func (dh DogHandler) CreateDog(w http.ResponseWriter, r *http.Request) {
 	ctx := context.Background()
 	var dog object.Dog

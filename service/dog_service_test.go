@@ -45,6 +45,30 @@ func TestGetDogByIDNotFound(t *testing.T) {
 	}
 }
 
+func TestGetAllDogs(t *testing.T) {
+	includeDeleted := false
+	ctx := context.Background()
+
+	r := repository.NewDogRepositoryFake()
+	s := NewDogService(r)
+
+	dogs, err := s.GetAllDogs(ctx, includeDeleted)
+	if err != nil {
+		t.Errorf("error finding dogs, err: %v", err)
+	}
+	if len(dogs) != len(r.DogMap)-1 {
+		t.Errorf("inaccurate number of dogs returned expected: %v, got %v", len(r.DogMap), len(dogs))
+	}
+
+	if !includeDeleted {
+		for _, dog := range dogs {
+			if dog.DeletedAt != nil || dog.DeletedBy != nil {
+				t.Errorf("unexpected deleted dog found in list for ID: %v, deletedAt: %v, deletedBy: %v", dog.ID, dog.DeletedAt, *dog.DeletedBy)
+			}
+		}
+	}
+
+}
 func TestCreateDog(t *testing.T) {
 	userID := 0
 	ctx := context.Background()

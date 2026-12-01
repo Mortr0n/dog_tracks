@@ -13,6 +13,7 @@ type DogRepositoryFake struct {
 	DogMap         map[int]object.Dog
 	DogMapCounter  int
 	GetDogByIDFunc func(id int, includeDeleted bool) (*object.Dog, error)
+	GetAllDogsFunc func(includeDeleted bool) ([]object.Dog, error)
 	CreateDogFunc  func(dog object.Dog) (int, error)
 	UpdateDogFunc  func(dog object.Dog) (object.Dog, error)
 	DeleteDogFunc  func(id int) error
@@ -52,6 +53,29 @@ func (dr DogRepositoryFake) GetDogByID(ctx context.Context, id int, includeDelet
 	}
 
 	return &dog, nil
+}
+
+func (dr DogRepositoryFake) GetAllDogs(ctx context.Context, includeDeleted bool) ([]object.Dog, error) {
+	if dr.GetAllDogsFunc != nil {
+		return dr.GetAllDogsFunc(includeDeleted)
+	}
+
+	var dogs []object.Dog
+	for _, dog := range dr.DogMap {
+		if includeDeleted {
+			dogs = append(dogs, dog)
+		} else {
+			if dog.DeletedAt == nil && dog.DeletedBy == nil {
+				dogs = append(dogs, dog)
+			}
+		}
+	}
+
+	if len(dogs) < 1 {
+		return dogs, fmt.Errorf("no dogs returned: %w", helper.ErrNotFound)
+	}
+
+	return dogs, nil
 }
 
 func (dr DogRepositoryFake) CreateDog(ctx context.Context, dog object.Dog, userId int) (int, error) {

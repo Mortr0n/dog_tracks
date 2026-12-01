@@ -20,6 +20,7 @@ func NewRoute(d handler.DogHandler, th handler.TrainingSessionHandler) Route {
 func (dr Route) RegisterRoutes() {
 	http.HandleFunc("/api/hello", dr.DogHandler.Hello)
 	http.HandleFunc("GET /api/dog/{id}/{deleted}", dr.DogHandler.GetDogByID)
+	http.HandleFunc("GET /api/dogs/{deleted}", dr.DogHandler.GetAllDogs)
 	http.HandleFunc("POST /api/dog", dr.DogHandler.CreateDog)
 	http.HandleFunc("PATCH /api/dog/{id}", dr.DogHandler.UpdateDog)
 	http.HandleFunc("DELETE /api/dog/{id}", dr.DogHandler.DeleteDog)
