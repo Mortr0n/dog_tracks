@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"context"
 	"dog_tracks/helper"
 	"dog_tracks/object"
 	"fmt"
@@ -45,7 +46,7 @@ func NewTrainingSessionRepositoryFake() *TrainSessionRepositoryFake {
 	}
 }
 
-func (ts *TrainSessionRepositoryFake) GetTrainingSessionByID(id int, includeDeleted bool) (*object.Training_Session, error) {
+func (ts *TrainSessionRepositoryFake) GetTrainingSessionByID(ctx context.Context, id int, includeDeleted bool) (*object.Training_Session, error) {
 	if ts.GetTrainingSessionByIDFunc != nil {
 		return ts.GetTrainingSessionByIDFunc(id, includeDeleted)
 	}
@@ -62,7 +63,7 @@ func (ts *TrainSessionRepositoryFake) GetTrainingSessionByID(id int, includeDele
 	return &session, nil
 }
 
-func (ts *TrainSessionRepositoryFake) GetAllTrainingSessionsByDogID(id int, includeDeleted bool) ([]object.Training_Session, error) {
+func (ts *TrainSessionRepositoryFake) GetAllTrainingSessionsByDogID(ctx context.Context, id int, includeDeleted bool) ([]object.Training_Session, error) {
 	if ts.GetAllTrainingSessionsByDogIDFunc != nil {
 		return ts.GetAllTrainingSessionsByDogIDFunc(id, includeDeleted)
 	}
@@ -89,7 +90,7 @@ func (ts *TrainSessionRepositoryFake) GetAllTrainingSessionsByDogID(id int, incl
 	return sessions, nil
 }
 
-func (ts *TrainSessionRepositoryFake) CreateTrainingSession(session object.Training_Session) (int, error) {
+func (ts *TrainSessionRepositoryFake) CreateTrainingSession(ctx context.Context, session object.Training_Session) (int, error) {
 	if ts.CreateTrainingSessionFunc != nil {
 		return ts.CreateTrainingSessionFunc(session)
 	}
@@ -104,7 +105,7 @@ func (ts *TrainSessionRepositoryFake) CreateTrainingSession(session object.Train
 	return session.ID, nil
 }
 
-func (ts *TrainSessionRepositoryFake) UpdateTrainingSession(session object.Training_Session) (object.Training_Session, error) {
+func (ts *TrainSessionRepositoryFake) UpdateTrainingSession(ctx context.Context, session object.Training_Session) (object.Training_Session, error) {
 	if ts.UpdateTrainingSessionFunc != nil {
 		return ts.UpdateTrainingSessionFunc(session)
 	}
@@ -130,7 +131,7 @@ func (ts *TrainSessionRepositoryFake) UpdateTrainingSession(session object.Train
 	return ts.SessionMap[session.ID], nil
 }
 
-func (ts *TrainSessionRepositoryFake) DeleteTrainingSession(id int, userID int) error {
+func (ts *TrainSessionRepositoryFake) DeleteTrainingSession(ctx context.Context, id int, userID int) error {
 	// once we have user service we can grab user IDs
 
 	session, exists := ts.SessionMap[id]

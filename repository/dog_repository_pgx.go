@@ -10,17 +10,17 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type PostgreSQLPGXRepository struct {
+type DogPostgreSQLPGXRepository struct {
 	db *pgxpool.Pool
 }
 
-func NewPostgreSQLPGXRepository(db *pgxpool.Pool) *PostgreSQLPGXRepository {
-	return &PostgreSQLPGXRepository{
+func NewDogPostgreSQLPGXRepository(db *pgxpool.Pool) *DogPostgreSQLPGXRepository {
+	return &DogPostgreSQLPGXRepository{
 		db: db,
 	}
 }
 
-func (r *PostgreSQLPGXRepository) CreateDog(ctx context.Context, dog object.Dog, userID int) (int, error) {
+func (r *DogPostgreSQLPGXRepository) CreateDog(ctx context.Context, dog object.Dog, userID int) (int, error) {
 	var id int
 	err := r.db.QueryRow(ctx, "INSERT INTO dog(name, age, created_by, updated_by) values($1, $2, $3, $4) RETURNING id", dog.Name, dog.Age, userID, userID).Scan(&id)
 	if err != nil {
@@ -30,7 +30,7 @@ func (r *PostgreSQLPGXRepository) CreateDog(ctx context.Context, dog object.Dog,
 	return id, nil
 }
 
-func (r *PostgreSQLPGXRepository) GetAllDogs(ctx context.Context, includeDeleted bool) ([]object.Dog, error) {
+func (r *DogPostgreSQLPGXRepository) GetAllDogs(ctx context.Context, includeDeleted bool) ([]object.Dog, error) {
 	var rows pgx.Rows
 	var err error
 	if includeDeleted {
@@ -63,7 +63,7 @@ func (r *PostgreSQLPGXRepository) GetAllDogs(ctx context.Context, includeDeleted
 	return dogs, nil
 }
 
-func (r *PostgreSQLPGXRepository) GetDogByID(ctx context.Context, id int, includeDeleted bool) (*object.Dog, error) {
+func (r *DogPostgreSQLPGXRepository) GetDogByID(ctx context.Context, id int, includeDeleted bool) (*object.Dog, error) {
 	var row pgx.Row
 	if includeDeleted {
 		row = r.db.QueryRow(ctx, "SELECT * from dog WHERE id = $1", id)
@@ -89,7 +89,7 @@ func (r *PostgreSQLPGXRepository) GetDogByID(ctx context.Context, id int, includ
 	return &dog, nil
 }
 
-func (r *PostgreSQLPGXRepository) UpdateDog(ctx context.Context, dog object.Dog, userId int) (object.Dog, error) {
+func (r *DogPostgreSQLPGXRepository) UpdateDog(ctx context.Context, dog object.Dog, userId int) (object.Dog, error) {
 	var updatedDog object.Dog
 	res, err := r.db.Exec(ctx, "UPDATE dog SET Name = $1, Age = $2, updated_by = $3 WHERE id = $4", dog.Name, dog.Age, userId, dog.ID)
 
@@ -119,7 +119,7 @@ func (r *PostgreSQLPGXRepository) UpdateDog(ctx context.Context, dog object.Dog,
 	return updatedDog, nil
 }
 
-func (r *PostgreSQLPGXRepository) DeleteDog(ctx context.Context, id int, userId int) error {
+func (r *DogPostgreSQLPGXRepository) DeleteDog(ctx context.Context, id int, userId int) error {
 	res, err := r.db.Exec(ctx, "UPDATE dog SET deleted_at = $1, deleted_by = $2 where id = $3 and deleted_at IS null", time.Now(), userId, id)
 	if err != nil {
 		return err

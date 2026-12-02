@@ -22,6 +22,7 @@ func NewTrainingSessionHandler(s service.TrainingService) TrainingSessionHandler
 }
 
 func (th TrainingSessionHandler) GetTrainingSessionByID(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
 	idString := r.PathValue("id")
 	deleted := r.PathValue("deleted")
 
@@ -34,7 +35,7 @@ func (th TrainingSessionHandler) GetTrainingSessionByID(w http.ResponseWriter, r
 		return
 	}
 
-	session, err := th.TrainingService.GetTrainingSessionByID(id, includeDeleted)
+	session, err := th.TrainingService.GetTrainingSessionByID(ctx, id, includeDeleted)
 	if err != nil {
 		errMsg := fmt.Sprintf("unable to get dog by id: %v, err: %v", idString, err)
 		if errors.Is(err, helper.ErrNotFound) {
@@ -55,6 +56,7 @@ func (th TrainingSessionHandler) GetTrainingSessionByID(w http.ResponseWriter, r
 }
 
 func (th TrainingSessionHandler) GetAllTrainingSessionsByDogID(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
 	idString := r.PathValue("id")
 	deleted := r.PathValue("deleted")
 
@@ -67,7 +69,7 @@ func (th TrainingSessionHandler) GetAllTrainingSessionsByDogID(w http.ResponseWr
 
 	includeDeleted, _ := strconv.ParseBool(deleted)
 
-	sessions, err := th.TrainingService.GetAllTrainingSessionsByDogID(id, includeDeleted)
+	sessions, err := th.TrainingService.GetAllTrainingSessionsByDogID(ctx, id, includeDeleted)
 	if err != nil {
 		errMsg := fmt.Sprintf("unable to get training sessions for dog ID: %v, err: %v", id, err)
 		if errors.Is(err, helper.ErrNotFound) {
@@ -89,6 +91,7 @@ func (th TrainingSessionHandler) GetAllTrainingSessionsByDogID(w http.ResponseWr
 }
 
 func (th TrainingSessionHandler) CreateTrainingSession(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
 	var ts object.Training_Session
 	if err := json.NewDecoder(r.Body).Decode(&ts); err != nil {
 		errMsg := fmt.Sprintf("err decoding body from request err: %v", err)
@@ -96,7 +99,7 @@ func (th TrainingSessionHandler) CreateTrainingSession(w http.ResponseWriter, r 
 		return
 	}
 
-	id, err := th.TrainingService.CreateTrainingSession(ts)
+	id, err := th.TrainingService.CreateTrainingSession(ctx, ts)
 	if err != nil {
 		errMsg := fmt.Sprintf("unable to create training session from provided session: %+v, err: %v", ts, err)
 		helper.ErrorResponse(http.StatusInternalServerError, errMsg, w)
@@ -107,6 +110,7 @@ func (th TrainingSessionHandler) CreateTrainingSession(w http.ResponseWriter, r 
 }
 
 func (th TrainingSessionHandler) UpdateTrainingSession(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
 	idString := r.PathValue("id")
 	id, err := strconv.Atoi(idString)
 	if err != nil {
@@ -124,7 +128,7 @@ func (th TrainingSessionHandler) UpdateTrainingSession(w http.ResponseWriter, r 
 
 	ts.ID = id
 
-	updatedSession, err := th.TrainingService.UpdateTrainingSession(ts)
+	updatedSession, err := th.TrainingService.UpdateTrainingSession(ctx, ts)
 	if err != nil {
 		errMsg := fmt.Sprintf("unable to update training session: %+v, err: %v", ts, err)
 
@@ -141,6 +145,7 @@ func (th TrainingSessionHandler) UpdateTrainingSession(w http.ResponseWriter, r 
 }
 
 func (th TrainingSessionHandler) DeleteTrainingSession(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
 	idString := r.PathValue("id")
 	id, err := strconv.Atoi(idString)
 	if err != nil {
@@ -149,7 +154,7 @@ func (th TrainingSessionHandler) DeleteTrainingSession(w http.ResponseWriter, r 
 		return
 	}
 
-	dErr := th.TrainingService.DeleteTrainingSession(id)
+	dErr := th.TrainingService.DeleteTrainingSession(ctx, id)
 	if dErr != nil {
 		errMsg := fmt.Sprintf("error deleting training session at ID: %v, err: %v", id, err)
 		if errors.Is(err, helper.ErrNotFound) {

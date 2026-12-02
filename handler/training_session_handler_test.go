@@ -2,6 +2,7 @@ package handler
 
 import (
 	"bytes"
+	"context"
 	"dog_tracks/helper"
 	"dog_tracks/object"
 	"dog_tracks/repository"
@@ -179,6 +180,7 @@ func TestGetAllTrainingSessionsByDogID(t *testing.T) {
 }
 
 func TestCreateTrainingSession(t *testing.T) {
+	ctx := context.Background()
 	r := repository.NewTrainingSessionRepositoryFake()
 	s := service.NewTrainingSessionService(r)
 	h := NewTrainingSessionHandler(s)
@@ -223,7 +225,7 @@ func TestCreateTrainingSession(t *testing.T) {
 
 	sessionID := response.Response
 
-	session, err := s.GetTrainingSessionByID(sessionID, false)
+	session, err := s.GetTrainingSessionByID(ctx, sessionID, false)
 	if err != nil {
 		t.Fatalf("unable to get newly created training session at ID: %v, err: %v", sessionID, err)
 	}
@@ -348,6 +350,7 @@ func TestCreatTrainingSessionRepositoryError(t *testing.T) {
 }
 
 func TestUpdateTrainingSession(t *testing.T) {
+	ctx := context.Background()
 	r := repository.NewTrainingSessionRepositoryFake()
 	s := service.NewTrainingSessionService(r)
 	h := NewTrainingSessionHandler(s)
@@ -406,7 +409,7 @@ func TestUpdateTrainingSession(t *testing.T) {
 		t.Errorf("invalide http status, expected: %v got: %v", expectedStatus, response.Status)
 	}
 
-	us, err := s.GetTrainingSessionByID(expectedSession.ID, false)
+	us, err := s.GetTrainingSessionByID(ctx, expectedSession.ID, false)
 	if err != nil {
 		t.Fatalf("unable to get updated training session for ID: %v, err: %v", expectedSession.ID, err)
 	}
@@ -479,6 +482,7 @@ func TestUpdateTrainingSessionMalformedBody(t *testing.T) {
 }
 
 func TestDeleteTrainingSession(t *testing.T) {
+	ctx := context.Background()
 	r := repository.NewTrainingSessionRepositoryFake()
 	s := service.NewTrainingSessionService(r)
 	h := NewTrainingSessionHandler(s)
@@ -512,7 +516,7 @@ func TestDeleteTrainingSession(t *testing.T) {
 	}
 
 	id, _ := strconv.Atoi(idToDeleteStr)
-	session, err := s.GetTrainingSessionByID(id, true)
+	session, err := s.GetTrainingSessionByID(ctx, id, true)
 	if err != nil {
 		t.Fatalf("unable to retrieve deleted session at ID: %v, err: %v", id, err)
 	}

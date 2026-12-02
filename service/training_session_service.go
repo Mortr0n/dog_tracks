@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"dog_tracks/object"
 )
 
@@ -16,26 +17,26 @@ func NewTrainingSessionService(tr TrainSessionRepositoryInterface) TrainingServi
 	}
 }
 
-func (ts TrainingService) GetTrainingSessionByID(id int, includeDeleted bool) (*object.Training_Session, error) {
-	return ts.TrainingSessionRepository.GetTrainingSessionByID(id, includeDeleted)
+func (ts TrainingService) GetTrainingSessionByID(ctx context.Context, id int, includeDeleted bool) (*object.Training_Session, error) {
+	return ts.TrainingSessionRepository.GetTrainingSessionByID(ctx, id, includeDeleted)
 }
 
-func (ts TrainingService) GetAllTrainingSessionsByDogID(id int, includeDeleted bool) ([]object.Training_Session, error) {
-	return ts.TrainingSessionRepository.GetAllTrainingSessionsByDogID(id, includeDeleted)
+func (ts TrainingService) GetAllTrainingSessionsByDogID(ctx context.Context, id int, includeDeleted bool) ([]object.Training_Session, error) {
+	return ts.TrainingSessionRepository.GetAllTrainingSessionsByDogID(ctx, id, includeDeleted)
 }
 
-func (ts TrainingService) CreateTrainingSession(session object.Training_Session) (int, error) {
+func (ts TrainingService) CreateTrainingSession(ctx context.Context, session object.Training_Session) (int, error) {
 	//TODO: place holders until service can grab an accurate user.
 	session.CreatedBy = tempUserID
 	session.UpdatedBy = tempUserID
-	return ts.TrainingSessionRepository.CreateTrainingSession(session)
+	return ts.TrainingSessionRepository.CreateTrainingSession(ctx, session)
 }
 
-func (ts TrainingService) UpdateTrainingSession(session object.Training_Session) (object.Training_Session, error) {
+func (ts TrainingService) UpdateTrainingSession(ctx context.Context, session object.Training_Session) (object.Training_Session, error) {
 	session.UpdatedBy = tempUserID //TODO: place holders until service can grab an accurate user.
-	return ts.TrainingSessionRepository.UpdateTrainingSession(session)
+	return ts.TrainingSessionRepository.UpdateTrainingSession(ctx, session)
 }
 
-func (ts TrainingService) DeleteTrainingSession(id int) error {
-	return ts.TrainingSessionRepository.DeleteTrainingSession(id, tempUserID) //TODO: place holders until service can grab an accurate user.
+func (ts TrainingService) DeleteTrainingSession(ctx context.Context, id int) error {
+	return ts.TrainingSessionRepository.DeleteTrainingSession(ctx, id, tempUserID) //TODO: place holders until service can grab an accurate user.
 }

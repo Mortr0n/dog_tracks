@@ -34,13 +34,14 @@ func main() {
 	}
 	defer pool.Close()
 
-	dogRepository := repository.NewPostgreSQLPGXRepository(pool)
+	dogRepository := repository.NewDogPostgreSQLPGXRepository(pool)
 	// dogRepository := repository.NewDogRepositoryFake()
 	dogService := service.NewDogService(dogRepository)
 	dogHandler := handler.NewDogHandler(dogService)
 
-	trainingRepository := repository.NewTrainingSessionRepositoryFake()
-	trainingService := service.NewTrainingSessionService(trainingRepository)
+	trainingSessionRepository := repository.NewTrainingSessionPostgreSQLPGXRepository(pool)
+	// trainingRepository := repository.NewTrainingSessionRepositoryFake()
+	trainingService := service.NewTrainingSessionService(trainingSessionRepository)
 	th := handler.NewTrainingSessionHandler(trainingService)
 
 	dogRoute := route.NewRoute(dogHandler, th)

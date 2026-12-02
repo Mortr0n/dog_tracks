@@ -14,9 +14,9 @@ type DogRepositoryInterface interface {
 }
 
 type TrainSessionRepositoryInterface interface {
-	GetTrainingSessionByID(id int, includeDeleted bool) (*object.Training_Session, error)
-	GetAllTrainingSessionsByDogID(id int, includeDeleted bool) ([]object.Training_Session, error)
-	CreateTrainingSession(session object.Training_Session) (int, error)
-	UpdateTrainingSession(session object.Training_Session) (object.Training_Session, error)
-	DeleteTrainingSession(id int, userID int) error
+	GetTrainingSessionByID(ctx context.Context, id int, includeDeleted bool) (*object.Training_Session, error)
+	GetAllTrainingSessionsByDogID(ctx context.Context, id int, includeDeleted bool) ([]object.Training_Session, error)
+	CreateTrainingSession(ctx context.Context, session object.Training_Session) (int, error)
+	UpdateTrainingSession(ctx context.Context, session object.Training_Session) (object.Training_Session, error)
+	DeleteTrainingSession(ctx context.Context, id int, userID int) error
 }

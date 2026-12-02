@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"dog_tracks/helper"
 	"dog_tracks/object"
 	"dog_tracks/repository"
@@ -17,6 +18,7 @@ var trainTime = time.Date(2026, time.October, 28, 1, 0, 0, 0, time.UTC)
 var newTime = time.Date(2026, time.October, 28, 1, 0, 0, 0, time.UTC)
 
 func TestGetTrainingSessionById(t *testing.T) {
+	ctx := context.Background()
 	includeDeleted := false
 	id := 1
 
@@ -38,7 +40,7 @@ func TestGetTrainingSessionById(t *testing.T) {
 	r := repository.NewTrainingSessionRepositoryFake()
 	s := NewTrainingSessionService(r)
 
-	ts, err := s.GetTrainingSessionByID(id, includeDeleted)
+	ts, err := s.GetTrainingSessionByID(ctx, id, includeDeleted)
 	if err != nil {
 		t.Fatalf("unable to get training session at ID: %v, err: %v", id, err)
 	}
@@ -49,13 +51,14 @@ func TestGetTrainingSessionById(t *testing.T) {
 }
 
 func TestGetTrainingSessionByIdNotFound(t *testing.T) {
+	ctx := context.Background()
 	r := repository.NewTrainingSessionRepositoryFake()
 	s := NewTrainingSessionService(r)
 
 	includeDeleted := false
 	id := 42
 
-	ts, err := s.GetTrainingSessionByID(id, includeDeleted)
+	ts, err := s.GetTrainingSessionByID(ctx, id, includeDeleted)
 	if ts != nil {
 		t.Fatalf("received unexpected session %+v at ID: %v", ts, id)
 	}
@@ -66,6 +69,7 @@ func TestGetTrainingSessionByIdNotFound(t *testing.T) {
 }
 
 func TestCreateTrainingSession(t *testing.T) {
+	ctx := context.Background()
 	includeDeleted := false
 	r := repository.NewTrainingSessionRepositoryFake()
 	s := NewTrainingSessionService(r)
@@ -85,7 +89,7 @@ func TestCreateTrainingSession(t *testing.T) {
 	expectedSession.UpdatedBy = tempUserID
 
 	before := time.Now()
-	newID, err := s.CreateTrainingSession(newSession)
+	newID, err := s.CreateTrainingSession(ctx, newSession)
 	if err != nil {
 		t.Fatalf("training service creation fail err: %v", err)
 	}
@@ -94,7 +98,7 @@ func TestCreateTrainingSession(t *testing.T) {
 	newSession.ID = newID
 	expectedSession.ID = newID
 
-	createdSession, err := s.GetTrainingSessionByID(newID, includeDeleted)
+	createdSession, err := s.GetTrainingSessionByID(ctx, newID, includeDeleted)
 	if err != nil {
 		t.Fatalf("unable to retrieve newly created dog at ID: %v, err: %v", newID, err)
 	}
@@ -117,6 +121,7 @@ func TestCreateTrainingSession(t *testing.T) {
 }
 
 func TestUpdateTrainingSession(t *testing.T) {
+	ctx := context.Background()
 	r := repository.NewTrainingSessionRepositoryFake()
 	s := NewTrainingSessionService(r)
 
@@ -133,7 +138,7 @@ func TestUpdateTrainingSession(t *testing.T) {
 	expectedSessionUpdate.UpdatedBy = 1
 
 	before := time.Now()
-	updatedSession, err := s.UpdateTrainingSession(sessionUpdate)
+	updatedSession, err := s.UpdateTrainingSession(ctx, sessionUpdate)
 	if err != nil {
 		t.Fatalf("unable to update session for test with session: %v, err: %v", sessionUpdate, err)
 	}
@@ -152,6 +157,7 @@ func TestUpdateTrainingSession(t *testing.T) {
 }
 
 func TestUpdateTrainingSessionIDNotFound(t *testing.T) {
+	ctx := context.Background()
 	r := repository.NewTrainingSessionRepositoryFake()
 	s := NewTrainingSessionService(r)
 
@@ -164,7 +170,7 @@ func TestUpdateTrainingSessionIDNotFound(t *testing.T) {
 		Notes:           "training session test",
 	}
 
-	updatedSession, err := s.UpdateTrainingSession(sessionUpdate)
+	updatedSession, err := s.UpdateTrainingSession(ctx, sessionUpdate)
 	if err == nil {
 		t.Fatalf("unexpected successful session update updated: %v, sessionUpdating: %v", updatedSession, sessionUpdate)
 	}
@@ -177,19 +183,20 @@ func TestUpdateTrainingSessionIDNotFound(t *testing.T) {
 }
 
 func TestDeleteTrainingSession(t *testing.T) {
+	ctx := context.Background()
 	r := repository.NewTrainingSessionRepositoryFake()
 	s := NewTrainingSessionService(r)
 
 	idToDelete := 1
 
 	before := time.Now()
-	err := s.DeleteTrainingSession(idToDelete)
+	err := s.DeleteTrainingSession(ctx, idToDelete)
 	if err != nil {
 		t.Fatalf("error deleting ID: %v, err: %v", idToDelete, err)
 	}
 	after := time.Now()
 
-	deletedSession, err := s.GetTrainingSessionByID(idToDelete, true)
+	deletedSession, err := s.GetTrainingSessionByID(ctx, idToDelete, true)
 	if err != nil {
 		t.Fatalf("unable to get deleted session at id %v, err: %v", idToDelete, err)
 	}
@@ -205,12 +212,13 @@ func TestDeleteTrainingSession(t *testing.T) {
 }
 
 func TestDeleteTrainingSessionIDNotFound(t *testing.T) {
+	ctx := context.Background()
 	r := repository.NewTrainingSessionRepositoryFake()
 	s := NewTrainingSessionService(r)
 
 	sessionToDeleteID := 42
 
-	err := s.DeleteTrainingSession(sessionToDeleteID)
+	err := s.DeleteTrainingSession(ctx, sessionToDeleteID)
 	if err == nil {
 		t.Fatalf("expected error for deleting ID: %v", sessionToDeleteID)
 	}

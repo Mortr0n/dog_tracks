@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"context"
 	"dog_tracks/helper"
 	"dog_tracks/object"
 	"dog_tracks/service"
@@ -30,7 +29,7 @@ func (dh DogHandler) Hello(w http.ResponseWriter, r *http.Request) {
 }
 
 func (dh DogHandler) GetDogByID(w http.ResponseWriter, r *http.Request) {
-	ctx := context.Background()
+	ctx := r.Context()
 	idString := r.PathValue("id")
 	idInt, err := strconv.Atoi(idString)
 	if err != nil {
@@ -65,7 +64,7 @@ func (dh DogHandler) GetDogByID(w http.ResponseWriter, r *http.Request) {
 }
 
 func (dh DogHandler) GetAllDogs(w http.ResponseWriter, r *http.Request) {
-	ctx := context.Background()
+	ctx := r.Context()
 	deletedString := r.PathValue("deleted")
 	includeDeleted, err := strconv.ParseBool(deletedString)
 	if err != nil {
@@ -85,7 +84,7 @@ func (dh DogHandler) GetAllDogs(w http.ResponseWriter, r *http.Request) {
 }
 
 func (dh DogHandler) CreateDog(w http.ResponseWriter, r *http.Request) {
-	ctx := context.Background()
+	ctx := r.Context()
 	var dog object.Dog
 	userID := 0
 
@@ -107,7 +106,7 @@ func (dh DogHandler) CreateDog(w http.ResponseWriter, r *http.Request) {
 }
 
 func (dh DogHandler) UpdateDog(w http.ResponseWriter, r *http.Request) {
-	ctx := context.Background()
+	ctx := r.Context()
 	var dog object.Dog
 	userID := 0
 
@@ -137,7 +136,7 @@ func (dh DogHandler) UpdateDog(w http.ResponseWriter, r *http.Request) {
 }
 
 func (dh DogHandler) DeleteDog(w http.ResponseWriter, r *http.Request) {
-	ctx := context.Background()
+	ctx := r.Context()
 	userID := 0
 	idString := r.PathValue("id")
 	id, err := strconv.Atoi(idString)
