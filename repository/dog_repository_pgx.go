@@ -60,6 +60,9 @@ func (r *DogPostgreSQLPGXRepository) GetAllDogs(ctx context.Context, includeDele
 		}
 		dogs = append(dogs, dog)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 	return dogs, nil
 }
 
