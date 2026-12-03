@@ -2,7 +2,9 @@ package repository
 
 import (
 	"context"
+	"dog_tracks/helper"
 	"dog_tracks/object"
+	"errors"
 	"fmt"
 	"time"
 
@@ -41,6 +43,7 @@ func (r *DogPostgreSQLPGXRepository) GetAllDogs(ctx context.Context, includeDele
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 
 	var dogs []object.Dog
 	for rows.Next() {
@@ -86,6 +89,9 @@ func (r *DogPostgreSQLPGXRepository) GetDogByID(ctx context.Context, id int, inc
 		&dog.DeletedAt,
 		&dog.DeletedBy,
 	); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, helper.ErrNotFound
+		}
 		return nil, err
 	}
 
@@ -94,19 +100,29 @@ func (r *DogPostgreSQLPGXRepository) GetDogByID(ctx context.Context, id int, inc
 
 func (r *DogPostgreSQLPGXRepository) UpdateDog(ctx context.Context, dog object.Dog, userId int) (object.Dog, error) {
 	var updatedDog object.Dog
-	res, err := r.db.Exec(ctx, "UPDATE dog SET Name = $1, Age = $2, updated_by = $3 WHERE id = $4", dog.Name, dog.Age, userId, dog.ID)
-
-	if err != nil {
-		return updatedDog, err
-	}
-
-	rowsAffected := res.RowsAffected()
-	if rowsAffected != 1 {
-		return updatedDog, fmt.Errorf("updated %v rows in update for ID: %v", rowsAffected, dog.ID)
-	}
-
-	row := r.db.QueryRow(ctx, "SELECT * from dog WHERE id = $1 and deleted_at IS null", dog.ID)
-	if err := row.Scan(
+	err := r.db.QueryRow(ctx,
+		`
+		UPDATE dog SET 
+			name = $1, 
+			age = $2, 
+			updated_by = $3 
+		WHERE id = $4
+		AND deleted_at IS NULL
+		RETURNING
+			id,
+			name,
+			age,
+			created_at,
+			created_by,
+			updated_at,
+			updated_by,
+			deleted_at,
+			deleted_by
+		`,
+		dog.Name,
+		dog.Age,
+		userId,
+		dog.ID).Scan(
 		&updatedDog.ID,
 		&updatedDog.Name,
 		&updatedDog.Age,
@@ -116,7 +132,12 @@ func (r *DogPostgreSQLPGXRepository) UpdateDog(ctx context.Context, dog object.D
 		&updatedDog.UpdatedBy,
 		&updatedDog.DeletedAt,
 		&updatedDog.DeletedBy,
-	); err != nil {
+	)
+
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return updatedDog, helper.ErrNotFound
+		}
 		return updatedDog, err
 	}
 	return updatedDog, nil
@@ -125,6 +146,9 @@ func (r *DogPostgreSQLPGXRepository) UpdateDog(ctx context.Context, dog object.D
 func (r *DogPostgreSQLPGXRepository) DeleteDog(ctx context.Context, id int, userId int) error {
 	res, err := r.db.Exec(ctx, "UPDATE dog SET deleted_at = $1, deleted_by = $2 where id = $3 and deleted_at IS null", time.Now(), userId, id)
 	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return helper.ErrNotFound
+		}
 		return err
 	}
 
