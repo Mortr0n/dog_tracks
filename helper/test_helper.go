@@ -16,5 +16,5 @@ func ObjectCheckFormatter[T any](t *testing.T, expected T, actual T) {
 	if err != nil {
 		t.Fatalf("error marshaling traing session : %v", err)
 	}
-	t.Errorf("incorrect session, expected: %s, got %s", expectedJson, tsJson)
+	t.Errorf("incorrect object, expected: %s, got %s", expectedJson, tsJson)
 }

@@ -6,7 +6,7 @@ import (
 )
 
 // ! Dog object
-var userId = 0
+var userId = 1
 var dogTime = time.Date(2026, time.October, 28, 11, 0, 0, 0, time.UTC)
 var deleteTime = time.Date(2026, time.October, 28, 3, 0, 0, 0, time.UTC)
 var trainTime = time.Date(2026, time.October, 28, 1, 0, 0, 0, time.UTC)
@@ -114,11 +114,24 @@ var stay = object.Training_Type{
 	DeletedBy:   nil,
 }
 
+var deletedType = object.Training_Type{
+	ID:          5,
+	Name:        "DeletedType",
+	Description: "This is a deleted type",
+	CreatedAt:   dogTime,
+	CreatedBy:   userId,
+	UpdatedAt:   dogTime,
+	UpdatedBy:   userId,
+	DeletedAt:   &deleteTime,
+	DeletedBy:   &userId,
+}
+
 var trainingTypeMap = map[int]object.Training_Type{
 	1: recall,
 	2: looseLeash,
 	3: leaveIt,
 	4: stay,
+	5: deletedType,
 }
 
 // ! Training Session

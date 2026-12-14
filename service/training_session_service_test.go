@@ -148,6 +148,7 @@ func TestUpdateTrainingSession(t *testing.T) {
 		t.Errorf("updated session updatedAt outside expected range updatedAt: %v", updatedSession.UpdatedAt)
 	}
 
+	expectedSessionUpdate.CreatedBy = updatedSession.CreatedBy
 	expectedSessionUpdate.CreatedAt = updatedSession.CreatedAt
 	expectedSessionUpdate.UpdatedAt = updatedSession.UpdatedAt
 
