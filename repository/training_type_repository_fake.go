@@ -11,7 +11,8 @@ import (
 type TrainingTypeRepositoryFake struct {
 	TrainingTypeMap         map[int]object.Training_Type
 	TrainingTypeMapCounter  int
-	GetTrainingTypeByIDFunc func(id int, includeDeleted bool) *object.Training_Type
+	GetTrainingTypeByIDFunc func(id int, includeDeleted bool) (*object.Training_Type, error)
+	GetAllTrainingTypesFunc func(includeDeleted bool) ([]object.Training_Type, error)
 }
 
 func NewTrainingTypeRepositoryFake() *TrainingTypeRepositoryFake {
@@ -28,6 +29,10 @@ func NewTrainingTypeRepositoryFake() *TrainingTypeRepositoryFake {
 }
 
 func (tt *TrainingTypeRepositoryFake) GetTrainingTypeByID(ctx context.Context, id int, includeDeleted bool) (*object.Training_Type, error) {
+	if tt.GetTrainingTypeByIDFunc != nil {
+		return tt.GetTrainingTypeByIDFunc(id, includeDeleted)
+	}
+
 	tType, exists := tt.TrainingTypeMap[id]
 	if !exists {
 		return nil, fmt.Errorf("training type at ID %v: %w", id, helper.ErrNotFound)
@@ -37,6 +42,27 @@ func (tt *TrainingTypeRepositoryFake) GetTrainingTypeByID(ctx context.Context, i
 	}
 
 	return &tType, nil
+}
+
+func (tt *TrainingTypeRepositoryFake) GetAllTrainingTypes(ctx context.Context, includeDeleted bool) ([]object.Training_Type, error) {
+	if tt.GetAllTrainingTypesFunc != nil {
+		return tt.GetAllTrainingTypesFunc(includeDeleted)
+	}
+
+	var types []object.Training_Type
+	for _, tType := range tt.TrainingTypeMap {
+		if includeDeleted {
+			types = append(types, tType)
+		} else if tType.DeletedAt == nil && tType.DeletedBy == nil {
+			types = append(types, tType)
+		}
+	}
+
+	if len(types) < 1 {
+		return types, fmt.Errorf("no types found %w", helper.ErrNotFound)
+	}
+
+	return types, nil
 }
 
 func (tt *TrainingTypeRepositoryFake) CreateTrainingType(ctx context.Context, tType object.Training_Type) (int, error) {

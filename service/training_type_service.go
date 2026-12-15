@@ -9,14 +9,18 @@ type TrainingTypeService struct {
 	TrainingTypeRepository TrainingTypeRepositoryInterface
 }
 
-func NewTrainingTypeService(ttr TrainingTypeRepositoryInterface) *TrainingTypeService {
-	return &TrainingTypeService{
+func NewTrainingTypeService(ttr TrainingTypeRepositoryInterface) TrainingTypeService {
+	return TrainingTypeService{
 		TrainingTypeRepository: ttr,
 	}
 }
 
 func (ts TrainingTypeService) GetTrainingTypeByID(ctx context.Context, id int, includeDeleted bool) (*object.Training_Type, error) {
 	return ts.TrainingTypeRepository.GetTrainingTypeByID(ctx, id, includeDeleted)
+}
+
+func (ts TrainingTypeService) GetAllTrainingTypes(ctx context.Context, includeDeleted bool) ([]object.Training_Type, error) {
+	return ts.TrainingTypeRepository.GetAllTrainingTypes(ctx, includeDeleted)
 }
 
 func (ts TrainingTypeService) CreateTrainingType(ctx context.Context, tType object.Training_Type) (int, error) {

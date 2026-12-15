@@ -23,6 +23,7 @@ type TrainSessionRepositoryInterface interface {
 
 type TrainingTypeRepositoryInterface interface {
 	GetTrainingTypeByID(ctx context.Context, id int, includeDeleted bool) (*object.Training_Type, error)
+	GetAllTrainingTypes(ctx context.Context, includeDeleted bool) ([]object.Training_Type, error)
 	CreateTrainingType(ctx context.Context, tType object.Training_Type) (int, error)
 	UpdateTrainingType(ctx context.Context, tType object.Training_Type) (object.Training_Type, error)
 	DeleteTrainingType(ctx context.Context, id int, userID int) error

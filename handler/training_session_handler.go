@@ -12,10 +12,10 @@ import (
 )
 
 type TrainingSessionHandler struct {
-	TrainingService service.TrainingService
+	TrainingService service.TrainingSessionService
 }
 
-func NewTrainingSessionHandler(s service.TrainingService) TrainingSessionHandler {
+func NewTrainingSessionHandler(s service.TrainingSessionService) TrainingSessionHandler {
 	return TrainingSessionHandler{
 		TrainingService: s,
 	}

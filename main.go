@@ -44,8 +44,12 @@ func main() {
 	trainingService := service.NewTrainingSessionService(trainingSessionRepository)
 	th := handler.NewTrainingSessionHandler(trainingService)
 
-	dogRoute := route.NewRoute(dogHandler, th)
-	dogRoute.RegisterRoutes()
+	trainingTypeRepository := repository.NewTrainingTypeRepositoryFake()
+	trainingTypeService := service.NewTrainingTypeService(trainingTypeRepository)
+	trainingTypeHandler := handler.NewTrainingTypeHandler(trainingTypeService)
+
+	routes := route.NewRoute(dogHandler, th, trainingTypeHandler)
+	routes.RegisterRoutes()
 
 	server := &http.Server{Addr: port}
 

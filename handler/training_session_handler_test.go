@@ -19,7 +19,7 @@ import (
 )
 
 var userId = 1
-var dogTime = time.Date(2026, time.October, 28, 11, 0, 0, 0, time.UTC)
+var createdTestTime = time.Date(2026, time.October, 28, 11, 0, 0, 0, time.UTC)
 var deleteTime = time.Date(2026, time.October, 28, 3, 0, 0, 0, time.UTC)
 var trainTime = time.Date(2026, time.October, 28, 1, 0, 0, 0, time.UTC)
 
@@ -27,16 +27,16 @@ func TestGetTrainingSessionByID(t *testing.T) {
 	r := repository.NewTrainingSessionRepositoryFake()
 	receivedID := 0
 
-	expectedSession := &object.Training_Session{
+	expectedSession := object.Training_Session{
 		ID:              1,
 		DogID:           1,
 		TrainingTypeID:  1,
 		StartedAt:       trainTime,
 		DurationSeconds: 1500,
 		Notes:           "dog recalled first",
-		CreatedAt:       dogTime,
+		CreatedAt:       createdTestTime,
 		CreatedBy:       userId,
-		UpdatedAt:       dogTime,
+		UpdatedAt:       createdTestTime,
 		UpdatedBy:       userId,
 		DeletedAt:       nil,
 		DeletedBy:       nil,
@@ -44,7 +44,8 @@ func TestGetTrainingSessionByID(t *testing.T) {
 
 	r.GetTrainingSessionByIDFunc = func(id int, includeDeleted bool) (*object.Training_Session, error) {
 		receivedID = id
-		return expectedSession, nil
+		result := expectedSession
+		return &result, nil
 	}
 
 	s := service.NewTrainingSessionService(r)
@@ -84,7 +85,7 @@ func TestGetTrainingSessionByID(t *testing.T) {
 		t.Errorf("expected application/json content-type, got: %v", contentType)
 	}
 
-	ts := &response.Response
+	ts := response.Response
 
 	if !reflect.DeepEqual(ts, expectedSession) {
 		helper.ObjectCheckFormatter(t, expectedSession, ts)
@@ -104,9 +105,9 @@ func TestGetAllTrainingSessionsByDogID(t *testing.T) {
 			StartedAt:       trainTime,
 			DurationSeconds: 1500,
 			Notes:           "dog recalled first",
-			CreatedAt:       dogTime,
+			CreatedAt:       createdTestTime,
 			CreatedBy:       userId,
-			UpdatedAt:       dogTime,
+			UpdatedAt:       createdTestTime,
 			UpdatedBy:       userId,
 			DeletedAt:       nil,
 			DeletedBy:       nil,
@@ -118,9 +119,9 @@ func TestGetAllTrainingSessionsByDogID(t *testing.T) {
 			StartedAt:       trainTime,
 			DurationSeconds: 1500,
 			Notes:           "dog recalled first",
-			CreatedAt:       dogTime,
+			CreatedAt:       createdTestTime,
 			CreatedBy:       userId,
-			UpdatedAt:       dogTime,
+			UpdatedAt:       createdTestTime,
 			UpdatedBy:       userId,
 			DeletedAt:       nil,
 			DeletedBy:       nil,
@@ -305,9 +306,9 @@ func TestCreatTrainingSessionRepositoryError(t *testing.T) {
 		StartedAt:       trainTime,
 		DurationSeconds: 1500,
 		Notes:           "dog recalled test",
-		CreatedAt:       dogTime,
+		CreatedAt:       createdTestTime,
 		CreatedBy:       userId,
-		UpdatedAt:       dogTime,
+		UpdatedAt:       createdTestTime,
 		UpdatedBy:       userId,
 		DeletedAt:       nil,
 		DeletedBy:       nil,
