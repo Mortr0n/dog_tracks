@@ -78,7 +78,7 @@ func (dr DogRepositoryFake) GetAllDogs(ctx context.Context, includeDeleted bool)
 	return dogs, nil
 }
 
-func (dr DogRepositoryFake) CreateDog(ctx context.Context, dog object.Dog, userId int) (int, error) {
+func (dr DogRepositoryFake) CreateDog(ctx context.Context, dog object.Dog) (int, error) {
 
 	if dr.CreateDogFunc != nil {
 		return dr.CreateDogFunc(dog)
@@ -99,7 +99,7 @@ func (dr DogRepositoryFake) CreateDog(ctx context.Context, dog object.Dog, userI
 	return newDog.ID, nil
 }
 
-func (dr DogRepositoryFake) UpdateDog(ctx context.Context, dog object.Dog, userId int) (object.Dog, error) {
+func (dr DogRepositoryFake) UpdateDog(ctx context.Context, dog object.Dog) (object.Dog, error) {
 	if dr.UpdateDogFunc != nil {
 		return dr.UpdateDogFunc(dog)
 	}

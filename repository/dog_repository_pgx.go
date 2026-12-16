@@ -22,9 +22,9 @@ func NewDogPostgreSQLPGXRepository(db *pgxpool.Pool) *DogPostgreSQLPGXRepository
 	}
 }
 
-func (r *DogPostgreSQLPGXRepository) CreateDog(ctx context.Context, dog object.Dog, userID int) (int, error) {
+func (r *DogPostgreSQLPGXRepository) CreateDog(ctx context.Context, dog object.Dog) (int, error) {
 	var id int
-	err := r.db.QueryRow(ctx, "INSERT INTO dog(name, age, created_by, updated_by) values($1, $2, $3, $4) RETURNING id", dog.Name, dog.Age, userID, userID).Scan(&id)
+	err := r.db.QueryRow(ctx, "INSERT INTO dog(name, age, created_by, updated_by) values($1, $2, $3, $4) RETURNING id", dog.Name, dog.Age, dog.CreatedBy, dog.UpdatedBy).Scan(&id)
 	if err != nil {
 		fmt.Printf("unable to add dog +%v err: %v", dog, err)
 		return 0, err
@@ -98,7 +98,7 @@ func (r *DogPostgreSQLPGXRepository) GetDogByID(ctx context.Context, id int, inc
 	return &dog, nil
 }
 
-func (r *DogPostgreSQLPGXRepository) UpdateDog(ctx context.Context, dog object.Dog, userId int) (object.Dog, error) {
+func (r *DogPostgreSQLPGXRepository) UpdateDog(ctx context.Context, dog object.Dog) (object.Dog, error) {
 	var updatedDog object.Dog
 	err := r.db.QueryRow(ctx,
 		`

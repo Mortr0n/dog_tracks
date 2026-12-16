@@ -177,8 +177,8 @@ func (r TrainSessionPostgreSQLPGXRepository) UpdateTrainingSession(ctx context.C
 	return updatedSession, nil
 }
 
-func (r TrainSessionPostgreSQLPGXRepository) DeleteTrainingSession(ctx context.Context, id int, userId int) error {
-	res, err := r.db.Exec(ctx, "UPDATE training_session SET deleted_at = $1, deleted_by = $2 WHERE id = $3 and deleted_at is NUll", time.Now(), userId, id)
+func (r TrainSessionPostgreSQLPGXRepository) DeleteTrainingSession(ctx context.Context, id int, userID int) error {
+	res, err := r.db.Exec(ctx, "UPDATE training_session SET deleted_at = $1, deleted_by = $2 WHERE id = $3 and deleted_at is NUll", time.Now(), userID, id)
 	if err != nil {
 		return err
 	}

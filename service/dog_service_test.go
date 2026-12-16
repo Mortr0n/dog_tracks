@@ -70,7 +70,7 @@ func TestGetAllDogs(t *testing.T) {
 
 }
 func TestCreateDog(t *testing.T) {
-	userID := 0
+	// userID := 0
 	ctx := context.Background()
 
 	dogRepository := repository.NewDogRepositoryFake()
@@ -82,7 +82,7 @@ func TestCreateDog(t *testing.T) {
 		Age:  1,
 	}
 
-	dogId, err := dogService.CreateDog(ctx, newDog, userID)
+	dogId, err := dogService.CreateDog(ctx, newDog)
 	if err != nil {
 		t.Fatalf("unable to create dog using %+v err:%v", newDog, err)
 	}
@@ -106,7 +106,7 @@ func TestCreateDog(t *testing.T) {
 }
 
 func TestUpdateDog(t *testing.T) {
-	userID := 0
+	// userID := 0
 	ctx := context.Background()
 
 	dogRepository := repository.NewDogRepositoryFake()
@@ -118,7 +118,7 @@ func TestUpdateDog(t *testing.T) {
 		Age:  1,
 	}
 
-	dog, err := dogService.UpdateDog(ctx, dogUpdate, userID)
+	dog, err := dogService.UpdateDog(ctx, dogUpdate)
 	if err != nil {
 		t.Fatalf("unable to update dog at ID: %v with err: %v", dogUpdate.ID, err)
 	}
@@ -133,14 +133,14 @@ func TestUpdateDogNotFound(t *testing.T) {
 	dogRepository := repository.NewDogRepositoryFake()
 	dogService := NewDogService(dogRepository)
 
-	userID := 0
+	// userID := 0
 	dogUpdate := object.Dog{
 		ID:   -1,
 		Name: "Fenris",
 		Age:  1,
 	}
 
-	_, err := dogService.UpdateDog(ctx, dogUpdate, userID)
+	_, err := dogService.UpdateDog(ctx, dogUpdate)
 	if err == nil {
 		t.Fatalf("expected dog not found error")
 	}

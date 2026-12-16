@@ -44,7 +44,8 @@ func main() {
 	trainingService := service.NewTrainingSessionService(trainingSessionRepository)
 	th := handler.NewTrainingSessionHandler(trainingService)
 
-	trainingTypeRepository := repository.NewTrainingTypeRepositoryFake()
+	trainingTypeRepository := repository.NewTrainingTypePGXRepository(pool)
+	// trainingTypeRepository := repository.NewTrainingTypeRepositoryFake()
 	trainingTypeService := service.NewTrainingTypeService(trainingTypeRepository)
 	trainingTypeHandler := handler.NewTrainingTypeHandler(trainingTypeService)
 

@@ -23,17 +23,17 @@ func (ds DogService) GetAllDogs(ctx context.Context, includeDeleted bool) ([]obj
 	return ds.DogRepository.GetAllDogs(ctx, includeDeleted)
 }
 
-func (ds DogService) CreateDog(ctx context.Context, dog object.Dog, userID int) (int, error) {
+func (ds DogService) CreateDog(ctx context.Context, dog object.Dog) (int, error) {
 	//TODO: place holders until service can grab an accurate user.
 	dog.CreatedBy = tempUserID
 	dog.UpdatedBy = tempUserID
-	return ds.DogRepository.CreateDog(ctx, dog, userID)
+	return ds.DogRepository.CreateDog(ctx, dog)
 }
 
-func (ds DogService) UpdateDog(ctx context.Context, dog object.Dog, userID int) (object.Dog, error) {
+func (ds DogService) UpdateDog(ctx context.Context, dog object.Dog) (object.Dog, error) {
 	//TODO: place holders until service can grab an accurate user.
 	dog.UpdatedBy = tempUserID
-	return ds.DogRepository.UpdateDog(ctx, dog, userID)
+	return ds.DogRepository.UpdateDog(ctx, dog)
 }
 
 func (ds DogService) DeleteDog(ctx context.Context, id int, userID int) error {

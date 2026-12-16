@@ -86,7 +86,6 @@ func (dh DogHandler) GetAllDogs(w http.ResponseWriter, r *http.Request) {
 func (dh DogHandler) CreateDog(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	var dog object.Dog
-	userID := 0
 
 	if err := json.NewDecoder(r.Body).Decode(&dog); err != nil {
 		errMsg := fmt.Sprintf("invalid dog object body provided err: %v", err)
@@ -94,7 +93,7 @@ func (dh DogHandler) CreateDog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	dogId, err := dh.DogService.CreateDog(ctx, dog, userID)
+	dogId, err := dh.DogService.CreateDog(ctx, dog)
 	if err != nil {
 		errMsg := fmt.Sprintf("unable to create dog using %+v, err: %v", dog, err)
 		helper.ErrorResponse(http.StatusInternalServerError, errMsg, w)
@@ -108,7 +107,6 @@ func (dh DogHandler) CreateDog(w http.ResponseWriter, r *http.Request) {
 func (dh DogHandler) UpdateDog(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	var dog object.Dog
-	userID := 0
 
 	idString := r.PathValue("id")
 	id, err := strconv.Atoi(idString)
@@ -125,7 +123,7 @@ func (dh DogHandler) UpdateDog(w http.ResponseWriter, r *http.Request) {
 	}
 
 	dog.ID = id
-	updatedDog, err := dh.DogService.UpdateDog(ctx, dog, userID)
+	updatedDog, err := dh.DogService.UpdateDog(ctx, dog)
 	if err != nil {
 		errMsg := fmt.Sprintf("unable to update dog using supplied values %+v for id %v, err: %v", dog, id, err)
 		helper.ErrorResponse(http.StatusInternalServerError, errMsg, w)
