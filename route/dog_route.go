@@ -36,4 +36,6 @@ func (dr Route) RegisterRoutes() {
 	// TRAINING TYPE
 	http.HandleFunc("GET /api/trainingtype/{id}/{deleted}", dr.TrainingTypeHandler.GetTrainingTypeByID)
 	http.HandleFunc("GET /api/trainingtypes/{deleted}", dr.TrainingTypeHandler.GetAllTrainingTypes)
+	http.HandleFunc("POST /api/trainingtype", dr.TrainingTypeHandler.CreateTrainingType)
+	http.HandleFunc("PATCH /api/trainingtype/{id}", dr.TrainingTypeHandler.UpdateTrainingType)
 }

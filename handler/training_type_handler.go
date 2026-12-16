@@ -2,7 +2,9 @@ package handler
 
 import (
 	"dog_tracks/helper"
+	"dog_tracks/object"
 	"dog_tracks/service"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -46,16 +48,14 @@ func (tth TrainingTypeHandler) GetTrainingTypeByID(w http.ResponseWriter, r *htt
 			return
 		}
 		helper.ErrorResponse(http.StatusInternalServerError, errMsg, w)
-	}
-
-	if tType == nil {
-		errMsg := fmt.Sprintf("invalid type found")
-		helper.ErrorResponse(http.StatusInternalServerError, errMsg, w)
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
+	if tType == nil {
+		errMsg := "invalid type found"
+		helper.ErrorResponse(http.StatusInternalServerError, errMsg, w)
+		return
+	}
 
 	helper.SuccessResponse(http.StatusOK, tType, w)
 }
@@ -82,8 +82,59 @@ func (tth TrainingTypeHandler) GetAllTrainingTypes(w http.ResponseWriter, r *htt
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-
 	helper.SuccessResponse(http.StatusOK, tTypes, w)
+}
+
+func (tth TrainingTypeHandler) CreateTrainingType(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	var tType object.Training_Type
+	if err := json.NewDecoder(r.Body).Decode(&tType); err != nil {
+		errMsg := fmt.Sprintf("unable to decode training type from request err: %v", err)
+		helper.ErrorResponse(http.StatusBadRequest, errMsg, w)
+		return
+	}
+
+	id, err := tth.TrainingTypeService.CreateTrainingType(ctx, tType)
+	if err != nil {
+		errMsg := fmt.Sprintf("error during training type creation err: %v", err)
+		helper.ErrorResponse(http.StatusInternalServerError, errMsg, w)
+		return
+	}
+
+	helper.SuccessResponse(http.StatusOK, id, w)
+}
+
+func (tth TrainingTypeHandler) UpdateTrainingType(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	var tType object.Training_Type
+	if err := json.NewDecoder(r.Body).Decode(&tType); err != nil {
+		errMsg := fmt.Sprintf("unable to decode training type from request  err: %v", err)
+		helper.ErrorResponse(http.StatusBadRequest, errMsg, w)
+		return
+	}
+
+	idString := r.PathValue("id")
+	id, err := strconv.Atoi(idString)
+	if err != nil {
+		errMsg := fmt.Sprintf("unable to convert id string :%v to int, err: %v", idString, err)
+		helper.ErrorResponse(http.StatusBadRequest, errMsg, w)
+		return
+	}
+
+	tType.ID = id
+
+	updatedType, err := tth.TrainingTypeService.UpdateTrainingType(ctx, tType)
+	if err != nil {
+		errMsg := fmt.Sprintf("error during type update err: %v", err)
+		if errors.Is(err, helper.ErrNotFound) {
+			helper.ErrorResponse(http.StatusNotFound, errMsg, w)
+			return
+		}
+		helper.ErrorResponse(http.StatusInternalServerError, errMsg, w)
+		return
+	}
+
+	helper.SuccessResponse(http.StatusOK, updatedType, w)
 }
