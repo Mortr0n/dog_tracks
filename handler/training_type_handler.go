@@ -138,3 +138,27 @@ func (tth TrainingTypeHandler) UpdateTrainingType(w http.ResponseWriter, r *http
 
 	helper.SuccessResponse(http.StatusOK, updatedType, w)
 }
+
+func (tth TrainingTypeHandler) DeleteTrainingType(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	idString := r.PathValue("id")
+	id, err := strconv.Atoi(idString)
+	if err != nil {
+		errMsg := fmt.Sprintf("unable to convert id: %v to int, err: %v", idString, err)
+		helper.ErrorResponse(http.StatusBadRequest, errMsg, w)
+		return
+	}
+
+	if err := tth.TrainingTypeService.DeleteTrainingType(ctx, id); err != nil {
+		errMsg := fmt.Sprintf("server error deleting Training Type, err: %v", err)
+		if errors.Is(err, helper.ErrNotFound) {
+			helper.ErrorResponse(http.StatusNotFound, errMsg, w)
+			return
+		}
+		helper.ErrorResponse(http.StatusInternalServerError, errMsg, w)
+		return
+	}
+
+	delMsg := fmt.Sprintf("successful deletion of training type ID: %v", id)
+	helper.SuccessResponse(http.StatusOK, delMsg, w)
+}

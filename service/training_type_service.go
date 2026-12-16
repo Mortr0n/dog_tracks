@@ -34,6 +34,7 @@ func (ts TrainingTypeService) UpdateTrainingType(ctx context.Context, tType obje
 	return ts.TrainingTypeRepository.UpdateTrainingType(ctx, tType)
 }
 
-func (ts TrainingTypeService) DeleteTrainingType(ctx context.Context, id int, userID int) error {
+func (ts TrainingTypeService) DeleteTrainingType(ctx context.Context, id int) error {
+	userID := tempUserID
 	return ts.TrainingTypeRepository.DeleteTrainingType(ctx, id, userID)
 }

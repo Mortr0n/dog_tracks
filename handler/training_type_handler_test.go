@@ -272,5 +272,44 @@ func TestUpdateTrainingType(t *testing.T) {
 	if !reflect.DeepEqual(expectedType, updatedType) {
 		helper.ObjectCheckFormatter(t, expectedType, updatedType)
 	}
+}
 
+func TestDeleteTrainingType(t *testing.T) {
+	r := repository.NewTrainingTypeRepositoryFake()
+	s := service.NewTrainingTypeService(r)
+	h := NewTrainingTypeHandler(s)
+
+	idToDelete := 3
+
+	recorder := httptest.NewRecorder()
+
+	requestURL := fmt.Sprintf("/api/trainingtype/%v", idToDelete)
+	request := httptest.NewRequest("DELETE", requestURL, nil)
+	idString := strconv.Itoa(idToDelete)
+	request.SetPathValue("id", idString)
+
+	h.DeleteTrainingType(recorder, request)
+
+	expectedStatus := http.StatusOK
+	if expectedStatus != recorder.Code {
+		t.Errorf("unexpected http status got: %v, expected: %v", recorder.Code, expectedStatus)
+	}
+
+	var response struct {
+		Status   int
+		Response string
+	}
+
+	if err := json.NewDecoder(recorder.Body).Decode(&response); err != nil {
+		t.Fatalf("unable to decode response body err: %v", err)
+	}
+
+	if response.Status != expectedStatus {
+		t.Errorf("unexpected http status got: %v, expected: %v", response.Status, expectedStatus)
+	}
+
+	expectedResponse := fmt.Sprintf("successful deletion of training type ID: %v", idString)
+	if response.Response != expectedResponse {
+		t.Errorf("invalid success msg expected: %v got: %v", expectedResponse, response.Response)
+	}
 }

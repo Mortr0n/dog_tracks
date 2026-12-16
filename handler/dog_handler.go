@@ -152,6 +152,6 @@ func (dh DogHandler) DeleteDog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	delMsg := fmt.Sprintf("Deleted dog at ID: %v", id)
+	delMsg := fmt.Sprintf("successful deletion of dog ID: %v", id)
 	helper.SuccessResponse(http.StatusOK, delMsg, w)
 }

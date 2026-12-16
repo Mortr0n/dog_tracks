@@ -164,6 +164,6 @@ func (th TrainingSessionHandler) DeleteTrainingSession(w http.ResponseWriter, r 
 		return
 	}
 
-	successResponse := fmt.Sprintf("successful deletion of training session at ID: %v", id)
-	helper.SuccessResponse(http.StatusOK, successResponse, w)
+	delMsg := fmt.Sprintf("successful deletion of training session ID: %v", id)
+	helper.SuccessResponse(http.StatusOK, delMsg, w)
 }

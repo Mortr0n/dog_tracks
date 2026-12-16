@@ -184,7 +184,7 @@ func TestDeleteTrainingType(t *testing.T) {
 	s := NewTrainingTypeService(r)
 
 	before := time.Now()
-	if err := s.DeleteTrainingType(ctx, 2, userID); err != nil {
+	if err := s.DeleteTrainingType(ctx, 2); err != nil {
 		t.Fatalf("error deleting type at id: %v, err: %v", idToDelete, err)
 	}
 	after := time.Now()
