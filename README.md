@@ -6,23 +6,12 @@ I'm building this project to practice API design, testing, and keeping HTTP hand
 
 ## Current status
 
-Work in progress. The running API uses PostgreSQL through native pgx/v5 repositories. PostgreSQL 18 runs locally in Docker Compose, with a named volume for persistent storage. In-memory fake repositories remain available for handler and service tests.
+- Dogs and training sessions use PostgreSQL through pgx/v5 and share one connection pool. Both support create, get by ID, list, update, and soft delete. Training-session lists are scoped to a dog.
+- Training types support create, get by ID, list, and update. These routes use a seeded in-memory repository, so changes reset when the API restarts. Training-type deletion and PostgreSQL persistence are pending.
+- The API passes the HTTP request context through the service and repository. Startup checks PostgreSQL connectivity, and Ctrl+C shuts down the HTTP server before closing the pool.
+- PostgreSQL assigns creation timestamps through defaults and refreshes update timestamps through triggers. Dog and training-session updates use `UPDATE … RETURNING` to return the stored row.
 
-Implemented functionality includes:
-
-- Create, retrieve, update, and soft delete dogs.
-- Retrieve all dogs.
-- Create, retrieve, update, and soft delete training sessions.
-- Retrieve training sessions for a dog.
-- Include deleted records when retrieving dogs or sessions.
-- Pass the HTTP request context through services into database calls.
-- Share one pgx connection pool between both repositories.
-- Check database connectivity at startup and shut down the HTTP server before closing the pool on Ctrl+C.
-- Assign creation timestamps through database defaults and refresh update timestamps through triggers.
-
-Training-session updates use `UPDATE … RETURNING` to return the stored object. Dog updates currently perform an update followed by a separate read; bringing that implementation into line is the next task.
-
-The training-type table exists, but training-type management endpoints are not implemented yet. Training sessions require an existing dog and training type because the database enforces those relationships.
+Training sessions reference a dog and a training type in PostgreSQL. Use a training-type ID from the database when creating a session. The in-memory training-type endpoints have their own IDs and state.
 
 ## Run locally
 
@@ -74,7 +63,7 @@ Existing volumes retain their data and credentials. Editing the initialization s
 
 ### 4. Add training types for local testing
 
-Until training-type endpoints are implemented, open a database session:
+Training sessions need a training type stored in PostgreSQL. To add one for local testing, open a database session:
 
 ```sh
 docker exec -it dog_tracks_db psql -U postgres -d dog_tracks
@@ -108,7 +97,7 @@ go run .
 
 The example configuration listens at **http://localhost:8000**. Startup checks that PostgreSQL is reachable. Ctrl+C starts HTTP shutdown, then closes the pool when `main` returns.
 
-Create a dog through `POST /api/dog` before creating a training session, and use its returned ID along with an existing training-type ID. A fresh database does not contain the fake repositories' dogs or sessions.
+Create a dog through `POST /api/dog` before creating a training session. Use the returned dog ID and an existing PostgreSQL training-type ID from step 4.
 
 Example dog request body:
 
@@ -125,6 +114,7 @@ Create endpoints return a numeric ID in the success response. Update endpoints r
 
 | Method | Route | Purpose |
 | --- | --- | --- |
+| Any | `/api/hello` | Check that the server responds |
 | GET | `/api/dog/{id}/{deleted}` | Get a dog |
 | GET | `/api/dogs/{deleted}` | Get all dogs |
 | POST | `/api/dog` | Create a dog |
@@ -135,6 +125,10 @@ Create endpoints return a numeric ID in the success response. Update endpoints r
 | POST | `/api/trainingsession` | Create a training session |
 | PATCH | `/api/trainingsession/{id}` | Update a training session |
 | DELETE | `/api/trainingsession/{id}` | Soft delete a training session |
+| GET | `/api/trainingtype/{id}/{deleted}` | Get a training type |
+| GET | `/api/trainingtypes/{deleted}` | Get all training types |
+| POST | `/api/trainingtype` | Create a training type |
+| PATCH | `/api/trainingtype/{id}` | Update a training type |
 
 For the plural `/api/trainingsessions` route, `{id}` is the **dog ID**. For the singular route, it is the **session ID**.
 
@@ -148,14 +142,21 @@ From the project root:
 go test ./...
 ```
 
-Handler and service tests use fake repositories. They do not verify live PostgreSQL behavior.
+Handler tests exercise the HTTP handlers with real services and fake repositories. Service tests exercise service behavior with fake repositories. These tests run without PostgreSQL.
 
-Two failures from the last local review remain scheduled for correction:
+To run just the training-type tests:
 
-- `TestAddDogHandler` expects a dog object, while the create endpoint returns an ID.
-- `TestUpdateDogNotFound` expects an older error string; it needs to check the shared not-found error.
+```sh
+go test ./handler ./service -run TrainingType
+```
 
-A fresh full test run is still needed after those corrections.
+Training-type handler tests cover get by ID, list, create, and update. The list test checks the active records without depending on their order and detects duplicate IDs.
+
+The current full suite has three failing expectations:
+
+- `TestAddDogHandler` expects a dog object from create. The endpoint returns a numeric ID.
+- `TestUpdateDogNotFound` expects different error text.
+- `TestGetTrainingSessionById` expects creator and updater IDs of `0`. The fixture uses `1`.
 
 ## Project structure
 
@@ -173,13 +174,9 @@ A fresh full test run is still needed after those corrections.
 
 ## Next steps
 
-1. Correct the dog repository:
-   - Change `UpdateDog` to `UPDATE … RETURNING` and scan the stored object in one database call.
-   - Exclude soft-deleted dogs in the update itself.
-   - Add deferred row cleanup in `GetAllDogs`, retaining its iteration-error check.
-   - Align missing-record errors with the shared `helper.ErrNotFound` contract.
-2. Implement training-type management through the repository, service, handlers, and routes: create, retrieve, list, update, and soft delete.
-3. Verify dogs, training types, and training sessions together against PostgreSQL, then fix the deferred test expectations and rerun the suite.
-4. Review the completed database-backed features and choose the next focused task.
+1. Add the training-type DELETE route and handler test.
+2. Implement the PostgreSQL training-type repository and wire it into the API.
+3. Verify dog, training-type, and training-session operations together against PostgreSQL, including persistence after restart.
+4. Correct the remaining test expectations and rerun the suite.
 
 A mobile client remains a longer term goal.
