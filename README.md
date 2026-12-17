@@ -2,16 +2,18 @@
 
 A dog training API built in Go for keeping track of dogs and their training sessions.
 
-I'm building this project to practice API design, testing, and keeping HTTP handlers, business logic, and data access separate. The longer term goal is to connect it to a mobile app.
+I'm building this project to practice API design, testing, and keeping HTTP handlers, business logic, and data access separate. Each component receives its dependencies through constructors, and services use repository interfaces so tests can substitute fake storage. The next milestone is a small React web frontend; a mobile app remains a longer term goal.
 
 ## Current status
 
-- Dogs and training sessions use PostgreSQL through pgx/v5 and share one connection pool. Both support create, get by ID, list, update, and soft delete. Training-session lists are scoped to a dog.
-- Training types support create, get by ID, list, and update. These routes use a seeded in-memory repository, so changes reset when the API restarts. Training-type deletion and PostgreSQL persistence are pending.
+- Dogs, training sessions, and training types all use PostgreSQL through pgx/v5 and share one connection pool. Each supports create, get by ID, list, update, and soft delete. Training-session lists are scoped to a dog.
+- `main.go` selects the PostgreSQL repositories for all three features. Seeded in-memory repositories remain available for handler and service tests.
 - The API passes the HTTP request context through the service and repository. Startup checks PostgreSQL connectivity, and Ctrl+C shuts down the HTTP server before closing the pool.
-- PostgreSQL assigns creation timestamps through defaults and refreshes update timestamps through triggers. Dog and training-session updates use `UPDATE … RETURNING` to return the stored row.
+- PostgreSQL assigns creation timestamps through defaults and refreshes update timestamps through triggers. Dog, training-session, and training-type updates use `UPDATE … RETURNING` to return the stored row.
 
-Training sessions reference a dog and a training type in PostgreSQL. Use a training-type ID from the database when creating a session. The in-memory training-type endpoints have their own IDs and state.
+Training sessions reference a dog and a training type in PostgreSQL. Both can now be created through the API; use their returned IDs when creating a session.
+
+I've tested the training-type operations in Postman and checked database use by stopping and restarting the Docker container. The remaining error-handling and test cleanup is listed below; automated database integration tests are still planned.
 
 ## Run locally
 
@@ -61,35 +63,7 @@ docker compose down
 
 Existing volumes retain their data and credentials. Editing the initialization script or changing the password in `.env` does not alter an already initialized database.
 
-### 4. Add training types for local testing
-
-Training sessions need a training type stored in PostgreSQL. To add one for local testing, open a database session:
-
-```sh
-docker exec -it dog_tracks_db psql -U postgres -d dog_tracks
-```
-
-For a fresh database, insert the four training types used by the fake seed data:
-
-```sql
-INSERT INTO training_type (name, description, created_by, updated_by)
-VALUES
-    ('Recall', 'Training for dog recall and name recognition', 0, 0),
-    ('Loose Leash', 'Training for loose leash walking', 0, 0),
-    ('Leave it', 'Training for dog to leave unsafe or otherwise objects', 0, 0),
-    ('Stay', 'Training for dog to no movey movey', 0, 0)
-RETURNING id, name;
-```
-
-Run this seed insert once; it does not prevent duplicates. Use the actual returned IDs when creating training sessions. To see types already present:
-
-```sql
-SELECT id, name FROM training_type WHERE deleted_at IS NULL ORDER BY id;
-```
-
-Type `\q` to exit psql.
-
-### 5. Start the API
+### 4. Start the API
 
 ```sh
 go run .
@@ -97,9 +71,11 @@ go run .
 
 The example configuration listens at **http://localhost:8000**. Startup checks that PostgreSQL is reachable. Ctrl+C starts HTTP shutdown, then closes the pool when `main` returns.
 
-Create a dog through `POST /api/dog` before creating a training session. Use the returned dog ID and an existing PostgreSQL training-type ID from step 4.
+### 5. Create a dog and training type
 
-Example dog request body:
+Use Postman or another HTTP client to send JSON requests with `Content-Type: application/json`.
+
+Create a dog with `POST /api/dog`:
 
 ```json
 {
@@ -108,7 +84,30 @@ Example dog request body:
 }
 ```
 
-Create endpoints return a numeric ID in the success response. Update endpoints return the stored object. Acting-user IDs are currently placeholders; authentication is not implemented.
+Create a reusable training type with `POST /api/trainingtype`:
+
+```json
+{
+  "name": "Recall",
+  "description": "Training for dog recall and name recognition"
+}
+```
+
+Each create endpoint returns a generated numeric ID in the success response's `response` field. Use the returned dog ID and training-type ID when creating a training session. Update endpoints return the stored object. Acting-user IDs are currently placeholders; authentication is not implemented.
+
+You no longer need to insert training types manually to use the API. To inspect the database directly:
+
+```sh
+docker exec -it dog_tracks_db psql -U postgres -d dog_tracks
+```
+
+For example, list active training types:
+
+```sql
+SELECT id, name FROM training_type WHERE deleted_at IS NULL ORDER BY id;
+```
+
+Type `\q` to exit psql.
 
 ## API routes
 
@@ -129,6 +128,7 @@ Create endpoints return a numeric ID in the success response. Update endpoints r
 | GET | `/api/trainingtypes/{deleted}` | Get all training types |
 | POST | `/api/trainingtype` | Create a training type |
 | PATCH | `/api/trainingtype/{id}` | Update a training type |
+| DELETE | `/api/trainingtype/{id}` | Soft delete a training type |
 
 For the plural `/api/trainingsessions` route, `{id}` is the **dog ID**. For the singular route, it is the **session ID**.
 
@@ -150,9 +150,9 @@ To run just the training-type tests:
 go test ./handler ./service -run TrainingType
 ```
 
-Training-type handler tests cover get by ID, list, create, and update. The list test checks the active records without depending on their order and detects duplicate IDs.
+Training-type handler tests cover the success paths for get by ID, list, create, update, and delete. The list test checks the active records without depending on their order and detects duplicate IDs.
 
-The current full suite has three failing expectations:
+The last recorded full-suite run had three failing expectations. Their mismatches remain in the code and need correction before rerunning the suite:
 
 - `TestAddDogHandler` expects a dog object from create. The endpoint returns a numeric ID.
 - `TestUpdateDogNotFound` expects different error text.
@@ -172,11 +172,21 @@ The current full suite has three failing expectations:
 | `compose.yaml` | Local PostgreSQL container and persistent volume |
 | `dog_tracks.sql` | Initial database schema, relationships, defaults, and triggers |
 
+## Remaining cleanup
+
+- Translate `pgx.ErrNoRows` into `helper.ErrNotFound` in training-type get-by-ID and update, so missing or excluded records return HTTP 404 instead of 500.
+- Correct the training-type list's empty-result check to match the existing fake repository's behavior.
+- Return `helper.ErrNotFound` for dog deletion affecting zero rows, and align the fake repository's missing-delete error.
+- Persist service-supplied actor fields consistently in dog create/update paths instead of using a repository-global value.
+- Correct the three recorded test expectations, rerun the suite, and recheck the affected API error paths.
+
 ## Next steps
 
-1. Add the training-type DELETE route and handler test.
-2. Implement the PostgreSQL training-type repository and wire it into the API.
-3. Verify dog, training-type, and training-session operations together against PostgreSQL, including persistence after restart.
-4. Correct the remaining test expectations and rerun the suite.
+After the focused cleanup, build a small React frontend:
 
-A mobile client remains a longer term goal.
+1. Fetch and display active dogs, including loading, error, and empty states.
+2. Add dog create, edit, and soft-delete controls.
+3. Add training-type management and training sessions for a selected dog.
+4. Improve the working UI with simple CSS and responsive layout.
+
+Database integration tests, reusable validation, authentication, packs and permissions, reporting, and a mobile client remain later work.
