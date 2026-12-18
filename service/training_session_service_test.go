@@ -30,9 +30,9 @@ func TestGetTrainingSessionById(t *testing.T) {
 		DurationSeconds: 1500,
 		Notes:           "dog recalled first",
 		CreatedAt:       dogTime,
-		CreatedBy:       0,
+		CreatedBy:       userID,
 		UpdatedAt:       dogTime,
-		UpdatedBy:       0,
+		UpdatedBy:       userID,
 		DeletedAt:       nil,
 		DeletedBy:       nil,
 	}

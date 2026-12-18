@@ -125,7 +125,11 @@ func (dh DogHandler) UpdateDog(w http.ResponseWriter, r *http.Request) {
 	dog.ID = id
 	updatedDog, err := dh.DogService.UpdateDog(ctx, dog)
 	if err != nil {
-		errMsg := fmt.Sprintf("unable to update dog using supplied values %+v for id %v, err: %v", dog, id, err)
+		errMsg := fmt.Sprintf("unable to update dog id %v, err: %v", id, err)
+		if errors.Is(err, helper.ErrNotFound) {
+			helper.ErrorResponse(http.StatusNotFound, errMsg, w)
+			return
+		}
 		helper.ErrorResponse(http.StatusInternalServerError, errMsg, w)
 		return
 	}

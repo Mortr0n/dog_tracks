@@ -511,7 +511,7 @@ func TestDeleteTrainingSession(t *testing.T) {
 		t.Errorf("response status expected: %v, got: %v", http.StatusOK, response.Status)
 	}
 
-	expectedResponse := "successful deletion of training session at ID: 2"
+	expectedResponse := fmt.Sprintf("successful deletion of training session ID: %v", idToDeleteStr)
 	if expectedResponse != response.Response {
 		t.Errorf("Expected response: %v, got: %v", expectedResponse, response.Response)
 	}

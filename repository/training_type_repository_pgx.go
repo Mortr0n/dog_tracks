@@ -70,7 +70,7 @@ func (r TrainingTypePostgreSQLPGXRepository) GetTrainingTypeByID(ctx context.Con
 		&tType.DeletedAt,
 		&tType.DeletedBy,
 	); err != nil {
-		if errors.Is(err, helper.ErrNotFound) {
+		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, helper.ErrNotFound
 		}
 		return nil, err
@@ -79,19 +79,13 @@ func (r TrainingTypePostgreSQLPGXRepository) GetTrainingTypeByID(ctx context.Con
 }
 
 func (r TrainingTypePostgreSQLPGXRepository) GetAllTrainingTypes(ctx context.Context, includeDeleted bool) ([]object.Training_Type, error) {
-	var types []object.Training_Type
+	var types = []object.Training_Type{}
 	var rows pgx.Rows
 	var err error
 	if includeDeleted {
-		rows, err = r.db.Query(ctx,
-			`
-			SELECT * FROM training_type ORDER BY name
-		`)
+		rows, err = r.db.Query(ctx, `SELECT * FROM training_type ORDER BY name`)
 	} else {
-		rows, err = r.db.Query(ctx,
-			`
-			SELECT * FROM training_type WHERE deleted_at IS NULL ORDER BY name
-		`)
+		rows, err = r.db.Query(ctx, `SELECT * FROM training_type WHERE deleted_at IS NULL ORDER BY name`)
 	}
 
 	if err != nil {
@@ -119,10 +113,6 @@ func (r TrainingTypePostgreSQLPGXRepository) GetAllTrainingTypes(ctx context.Con
 
 	if err := rows.Err(); err != nil {
 		return nil, err
-	}
-
-	if errors.Is(err, helper.ErrNotFound) {
-		return types, helper.ErrNotFound
 	}
 
 	return types, nil
@@ -156,7 +146,7 @@ func (r TrainingTypePostgreSQLPGXRepository) UpdateTrainingType(ctx context.Cont
 		&updatedType.DeletedAt,
 		&updatedType.DeletedBy,
 	); err != nil {
-		if errors.Is(err, helper.ErrNotFound) {
+		if errors.Is(err, pgx.ErrNoRows) {
 			return updatedType, helper.ErrNotFound
 		}
 		return updatedType, err

@@ -58,10 +58,6 @@ func (tt *TrainingTypeRepositoryFake) GetAllTrainingTypes(ctx context.Context, i
 		}
 	}
 
-	if len(types) < 1 {
-		return types, fmt.Errorf("no types found %w", helper.ErrNotFound)
-	}
-
 	return types, nil
 }
 

@@ -2,8 +2,10 @@ package service
 
 import (
 	"context"
+	"dog_tracks/helper"
 	"dog_tracks/object"
 	"dog_tracks/repository"
+	"errors"
 	"testing"
 )
 
@@ -145,8 +147,8 @@ func TestUpdateDogNotFound(t *testing.T) {
 		t.Fatalf("expected dog not found error")
 	}
 
-	if err.Error() != "dog at ID: -1 not found" {
-		t.Fatalf("different error than expected %v", err.Error())
+	if !errors.Is(err, helper.ErrNotFound) {
+		t.Fatalf("should be not found error: %v", err.Error())
 	}
 }
 

@@ -3,15 +3,19 @@ package handler
 import (
 	"bytes"
 	"context"
+	"dog_tracks/helper"
 	"dog_tracks/object"
 	"dog_tracks/repository"
 	"dog_tracks/service"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strconv"
 	"testing"
+	"time"
 )
 
 func TestGetDogByIDHandler(t *testing.T) {
@@ -73,33 +77,46 @@ func TestAddDogHandler(t *testing.T) {
 
 	request := httptest.NewRequest("POST", "/api/dog/", body)
 
+	before := time.Now()
 	handler.CreateDog(recorder, request)
-
+	after := time.Now()
 	// t.Logf("status: %d, body: %v", recorder.Code, recorder.Body.String())
 
 	var response struct {
 		Status   int
-		Response object.Dog
+		Response int
 	}
-	var dogResponse object.Dog
+	var dogID int
 	if err := json.NewDecoder(recorder.Body).Decode(&response); err != nil {
 		t.Fatalf("unable to decode create response: %v", err)
 	}
 
-	dogResponse = response.Response
+	dogID = response.Response
 	// t.Logf("dogResponse: %+v, response %+v", dogResponse, response)
-
-	createdDog, err := service.GetDogByID(ctx, dogResponse.ID, false)
+	newDog.ID = dogID
+	createdDog, err := service.GetDogByID(ctx, dogID, false)
 	if err != nil {
-		t.Fatalf("unable to get created dog by id %v err: %v", dogResponse.ID, err)
+		t.Fatalf("unable to get created dog by id %v err: %v", dogID, err)
 	}
+
+	if createdDog.CreatedAt.Before(before) ||
+		createdDog.CreatedAt.After(after) ||
+		createdDog.UpdatedAt.Before(before) ||
+		createdDog.UpdatedAt.After(after) {
+		t.Errorf("invalid create and-or update at times expected between %v and %v got %+v", before, after, createdDog)
+	}
+
+	newDog.CreatedAt = createdDog.CreatedAt
+	newDog.UpdatedAt = createdDog.UpdatedAt
+	newDog.CreatedBy = userId
+	newDog.UpdatedBy = userId
 
 	if recorder.Code != http.StatusOK {
 		t.Errorf("expected status: %v, got %v", http.StatusOK, recorder.Code)
 	}
 
-	if createdDog.ID != dogResponse.ID || newDog.Age != createdDog.Age || newDog.Name != createdDog.Name {
-		t.Errorf("expected %+v, got %+v", dogResponse, createdDog)
+	if createdDog.ID != dogID || newDog.Age != createdDog.Age || newDog.Name != createdDog.Name {
+		t.Errorf("expected %+v, got %+v", newDog, createdDog)
 	}
 }
 
@@ -186,36 +203,40 @@ func TestRepositoryFailureAddDogHandler(t *testing.T) {
 }
 
 func TestUpdateDogHandler(t *testing.T) {
-	ctx := context.Background()
 	r := repository.NewDogRepositoryFake()
 	s := service.NewDogService(r)
 	h := NewDogHandler(s)
 
-	dogUpdate := object.Dog{
+	dogToUpdate := object.Dog{
 		ID:   1,
 		Name: "Fenrir",
 		Age:  1,
 	}
 
-	bodyBytes, err := json.Marshal(dogUpdate)
+	bodyBytes, err := json.Marshal(dogToUpdate)
 	if err != nil {
-		t.Fatalf("unable to process dog bytes from object %+v, err: %v", dogUpdate, err)
+		t.Fatalf("unable to process dog bytes from object %+v, err: %v", dogToUpdate, err)
 	}
 
 	bodyBytesReader := bytes.NewReader(bodyBytes)
 
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest("PATCH", "/api/dog/{id}", bodyBytesReader)
-	idString := strconv.Itoa(dogUpdate.ID)
+	idString := strconv.Itoa(dogToUpdate.ID)
 	request.SetPathValue("id", idString)
 
+	before := time.Now()
 	h.UpdateDog(recorder, request)
+	after := time.Now()
 
 	if recorder.Code != http.StatusOK {
 		t.Errorf("invalid http response got %v, expected %v", recorder.Code, http.StatusOK)
 	}
 
-	var response object.SuccessResponse
+	var response struct {
+		Status   int
+		Response object.Dog
+	}
 	if err := json.NewDecoder(recorder.Body).Decode(&response); err != nil {
 		t.Errorf("unable to decode response err %v", err)
 	}
@@ -224,15 +245,26 @@ func TestUpdateDogHandler(t *testing.T) {
 		t.Errorf("invalid response status: got %v, expected %v", response.Status, http.StatusOK)
 	}
 
-	updatedDog, err := s.GetDogByID(ctx, dogUpdate.ID, false)
-	if err != nil {
-		t.Fatalf("unable to get dog at ID: %v, err: %v", dogUpdate.ID, err)
+	updatedDog := response.Response
+	dogToUpdate.ID = updatedDog.ID
+
+	if updatedDog.UpdatedAt.Before(before) ||
+		updatedDog.UpdatedAt.After(after) {
+		t.Errorf("dog create or update time out of range, expected between %v and %v got %+v", before, after, updatedDog)
 	}
 
-	if updatedDog.ID != dogUpdate.ID || updatedDog.Age != dogUpdate.Age || updatedDog.Name != dogUpdate.Name {
-		t.Fatalf("after updated expected %+v, got %+v", dogUpdate, updatedDog)
-	}
+	dogToUpdate.CreatedAt = updatedDog.CreatedAt
+	dogToUpdate.UpdatedAt = updatedDog.UpdatedAt
 
+	if updatedDog.CreatedBy != userId || updatedDog.UpdatedBy != userId {
+		t.Errorf("incorrect createdBy or updatedBy expected %v got %+v", userId, updatedDog)
+	}
+	dogToUpdate.CreatedBy = updatedDog.CreatedBy
+	dogToUpdate.UpdatedBy = updatedDog.UpdatedBy
+
+	if !reflect.DeepEqual(dogToUpdate, updatedDog) {
+		helper.ObjectCheckFormatter(t, dogToUpdate, updatedDog)
+	}
 }
 
 func TestMalformedBodyUpdateDogHandler(t *testing.T) {
@@ -315,7 +347,7 @@ func TestRepositoryFailureUpdateDogHandler(t *testing.T) {
 		t.Errorf("expected status: %v, got: %v", http.StatusInternalServerError, recorder.Code)
 	}
 
-	expectedErr := "unable to update dog using supplied values {ID:0 Name:NA Age:0 CreatedAt:0001-01-01 00:00:00 +0000 UTC CreatedBy:0 UpdatedAt:0001-01-01 00:00:00 +0000 UTC UpdatedBy:0 DeletedAt:<nil> DeletedBy:<nil>} for id 0, err: repository update dog failure"
+	expectedErr := fmt.Sprintf("unable to update dog id %v, err: repository update dog failure", dog.ID)
 	if response.Error != expectedErr {
 		t.Errorf("expected: %v, got: %v", expectedErr, response.Error)
 	}
@@ -344,7 +376,7 @@ func TestDeleteDogHandler(t *testing.T) {
 		t.Errorf("invalid http status code expected: %v, got %v and %v", http.StatusOK, recorder.Code, response.Status)
 	}
 
-	validResponse := "Deleted dog at ID: 1"
+	validResponse := fmt.Sprintf("successful deletion of dog ID: %v", dogId)
 	if response.Response != validResponse {
 		t.Errorf("got: %v, expected %v", response.Response, validResponse)
 	}

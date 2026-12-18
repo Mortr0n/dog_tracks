@@ -45,7 +45,7 @@ func (r *DogPostgreSQLPGXRepository) GetAllDogs(ctx context.Context, includeDele
 	}
 	defer rows.Close()
 
-	var dogs []object.Dog
+	var dogs = []object.Dog{}
 	for rows.Next() {
 		var dog object.Dog
 		if err := rows.Scan(
@@ -63,6 +63,7 @@ func (r *DogPostgreSQLPGXRepository) GetAllDogs(ctx context.Context, includeDele
 		}
 		dogs = append(dogs, dog)
 	}
+
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -121,7 +122,7 @@ func (r *DogPostgreSQLPGXRepository) UpdateDog(ctx context.Context, dog object.D
 		`,
 		dog.Name,
 		dog.Age,
-		userId,
+		dog.UpdatedBy,
 		dog.ID).Scan(
 		&updatedDog.ID,
 		&updatedDog.Name,
@@ -146,14 +147,14 @@ func (r *DogPostgreSQLPGXRepository) UpdateDog(ctx context.Context, dog object.D
 func (r *DogPostgreSQLPGXRepository) DeleteDog(ctx context.Context, id int, userId int) error {
 	res, err := r.db.Exec(ctx, "UPDATE dog SET deleted_at = $1, deleted_by = $2 where id = $3 and deleted_at IS null", time.Now(), userId, id)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return helper.ErrNotFound
-		}
 		return err
 	}
 
 	rowsAffected := res.RowsAffected()
 	if rowsAffected != 1 {
+		if rowsAffected == 0 {
+			return helper.ErrNotFound
+		}
 		return fmt.Errorf("More than one row marked deleted for ID: %v Rows affected: %v", id, rowsAffected)
 	}
 	return nil

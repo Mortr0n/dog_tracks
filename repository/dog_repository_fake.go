@@ -4,7 +4,6 @@ import (
 	"context"
 	"dog_tracks/helper"
 	"dog_tracks/object"
-	"errors"
 	"fmt"
 	"time"
 )
@@ -71,10 +70,6 @@ func (dr DogRepositoryFake) GetAllDogs(ctx context.Context, includeDeleted bool)
 		}
 	}
 
-	if len(dogs) < 1 {
-		return dogs, fmt.Errorf("no dogs returned: %w", helper.ErrNotFound)
-	}
-
 	return dogs, nil
 }
 
@@ -133,8 +128,7 @@ func (dr DogRepositoryFake) DeleteDog(ctx context.Context, id int, userId int) e
 
 	dog, exists := dr.DogMap[id]
 	if !exists {
-		errMsg := fmt.Sprintf("dog at ID: %v not found", id)
-		return errors.New(errMsg)
+		return fmt.Errorf("dog at ID %v: %w", id, helper.ErrNotFound)
 	}
 
 	dog = dr.DogMap[id]

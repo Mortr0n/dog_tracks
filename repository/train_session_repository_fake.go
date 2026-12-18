@@ -83,10 +83,6 @@ func (ts *TrainSessionRepositoryFake) GetAllTrainingSessionsByDogID(ctx context.
 		}
 	}
 
-	if len(sessions) < 1 {
-		return sessions, fmt.Errorf("sessions for Dog ID %v: %w", id, helper.ErrNotFound)
-	}
-
 	return sessions, nil
 }
 

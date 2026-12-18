@@ -98,7 +98,7 @@ func (r TrainSessionPostgreSQLPGXRepository) GetAllTrainingSessionsByDogID(ctx c
 	}
 	defer rows.Close()
 
-	var sessions []object.Training_Session
+	var sessions = []object.Training_Session{}
 	for rows.Next() {
 		var session object.Training_Session
 		if err := rows.Scan(
@@ -122,10 +122,6 @@ func (r TrainSessionPostgreSQLPGXRepository) GetAllTrainingSessionsByDogID(ctx c
 
 	if err := rows.Err(); err != nil {
 		return nil, err
-	}
-
-	if len(sessions) == 0 {
-		return nil, helper.ErrNotFound
 	}
 
 	return sessions, nil
